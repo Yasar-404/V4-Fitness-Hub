@@ -1,0 +1,219 @@
+---
+/**
+ * Fitness tools (the original site's "Performance Lab"), rebuilt on the design system.
+ * Forms and first results are server-rendered from the same formulas the browser uses.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { Image } from "astro:assets";
+import gym from "@/assets/hero/services-bg.webp";
+import { BRAND } from "@/lib/brand";
+import * as calc from "@/lib/calculators";
+
+type Field =
+  | { kind: "number"; name: string; label: string; value: number; min?: number; max?: number; step?: number; unit?: string }
+  | { kind: "select"; name: string; label: string; options: readonly { value: string | number; label: string }[]; value: string | number }
+  | { kind: "sex"; name: "sex"; label: string };
+
+interface Tool { id: string; tab: string; title: string; sub: string; fields: Field[]; initial: calc.Result | null }
+
+const sex = { kind: "sex", name: "sex", label: "Sex" } as const;
+const num = (name: string, label: string, value: number, unit?: string, max = 300): Field =>
+  ({ kind: "number", name, label, value, unit, min: 0, max, step: 1 });
+
+const tools: Tool[] = [
+  { id: "bmi", tab: "BMI", title: "Body Mass Index", sub: "A quick weight-to-height screen.",
+    fields: [num("height", "Height", 170, "cm"), num("weight", "Weight", 70, "kg")], initial: calc.bmi(170, 70) },
+  { id: "bmr", tab: "BMR", title: "Basal Metabolic Rate", sub: "Calories your body uses at rest.",
+    fields: [sex, num("age", "Age", 28, "years", 100), num("height", "Height", 170, "cm"), num("weight", "Weight", 70, "kg")],
+    initial: calc.bmr("male", 28, 170, 70) },
+  { id: "tdee", tab: "TDEE", title: "Daily Energy (TDEE)", sub: "Maintenance calories including activity.",
+    fields: [sex, num("age", "Age", 28, "years", 100), num("height", "Height", 170, "cm"), num("weight", "Weight", 70, "kg"),
+      { kind: "select", name: "factor", label: "Activity level", options: calc.ACTIVITY, value: 1.55 }],
+    initial: calc.tdee("male", 28, 170, 70, 1.55) },
+  { id: "calories", tab: "Calories", title: "Calorie Goal", sub: "A daily target and macro split for your goal.",
+    fields: [num("tdee", "Maintenance calories (TDEE)", 2400, "kcal", 8000),
+      { kind: "select", name: "goal", label: "Goal", options: calc.GOALS, value: -0.2 }],
+    initial: calc.calorieGoal(2400, -0.2) },
+  { id: "bodyfat", tab: "Body fat", title: "Body Fat %", sub: "U.S. Navy tape-measure method.",
+    fields: [sex, num("height", "Height", 170, "cm"), num("neck", "Neck", 38, "cm"), num("waist", "Waist", 84, "cm"), num("hip", "Hip (used for female)", 95, "cm")],
+    initial: calc.bodyFat("male", 170, 38, 84, 95) },
+  { id: "readiness", tab: "Self-check", title: "Fitness Self-Check", sub: "An informal readiness score, not a medical test.",
+    fields: [num("pushups", "Push-ups (max)", 20, "reps"), num("plank", "Plank", 60, "seconds", 900), num("hr", "Resting heart rate", 68, "bpm", 220), num("workouts", "Workouts per week", 3, "", 14)],
+    initial: calc.readiness(20, 60, 68, 3) },
+  { id: "workout", tab: "Workout split", title: "Workout Split", sub: "A weekly structure for your goal.",
+    fields: [{ kind: "select", name: "goal", label: "Primary goal", options: Object.keys(calc.SPLITS).map((g) => ({ value: g, label: g })), value: "Fat loss" },
+      { kind: "select", name: "days", label: "Days per week", options: [3, 4, 5, 6].map((d) => ({ value: d, label: String(d) })), value: 4 }],
+    initial: calc.workout("Fat loss", 4) },
+];
+---
+<BaseLayout
+  title={`Fitness Tools: BMI, BMR, TDEE & Body Fat | ${BRAND.name}`}
+  description="Free fitness calculators from V4 Fitness: BMI, BMR, TDEE, calorie goal, body fat, a fitness self-check and a workout split."
+>
+  <section class="v4-teamhero v4-toolspage" aria-labelledby="tools-title">
+    <div class="v4-container">
+      <Breadcrumb items={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools/" }]} />
+      <div class="v4-abouthero__grid">
+        <div>
+          <p class="v4-shead__eyebrow">Performance tools</p>
+          <h1 class="v4-teamhero__title" id="tools-title" data-reveal>Know your<br /><span class="v4-accent">numbers.</span></h1>
+        </div>
+        <p class="v4-abouthero__lede" data-reveal>Seven free calculators for body composition, energy and training. Results update as you type.</p>
+      </div>
+
+      <div class="v4-tools" data-reveal>
+        <div class="v4-tabs" role="tablist" aria-label="Calculators">
+          {tools.map((t, i) => (
+            <button role="tab" type="button" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`}
+              aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}><span class="v4-tabs__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{t.tab}</button>
+          ))}
+        </div>
+
+        <div>
+          {tools.map((t, i) => (
+            <section class="v4-tool-panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+              <form class="v4-tool" data-tool={t.id} novalidate>
+                <div class="v4-form">
+                  <div>
+                    <h2 class="v4-h3">{t.title}</h2>
+                    <p class="v4-body" style="margin-top: var(--space-2)">{t.sub}</p>
+                  </div>
+                  {t.fields.map((f) =>
+                    f.kind === "sex" ? (
+                      <fieldset class="v4-field" style="border:0;padding:0">
+                        <legend class="v4-field__label" style="margin-bottom: var(--space-2)">{f.label}</legend>
+                        <div class="v4-segmented">
+                          <label><input type="radio" name="sex" value="male" checked /><span>Male</span></label>
+                          <label><input type="radio" name="sex" value="female" /><span>Female</span></label>
+                        </div>
+                      </fieldset>
+                    ) : f.kind === "select" ? (
+                      <div class="v4-field">
+                        <label class="v4-field__label" for={`${t.id}-${f.name}`}>{f.label}</label>
+                        <select class="v4-select" id={`${t.id}-${f.name}`} name={f.name}>
+                          {f.options.map((o) => <option value={o.value} selected={o.value === f.value}>{o.label}</option>)}
+                        </select>
+                      </div>
+                    ) : (
+                      <div class="v4-field">
+                        <label class="v4-field__label" for={`${t.id}-${f.name}`}>{f.label}{f.unit && <span class="opt"> ({f.unit})</span>}</label>
+                        <input class="v4-input" id={`${t.id}-${f.name}`} name={f.name} type="number" inputmode="decimal"
+                          value={f.value} min={f.min} max={f.max} step={f.step} />
+                      </div>
+                    ),
+                  )}
+                </div>
+                <div class="v4-tool__result" aria-live="polite" data-result>
+                  {t.initial && (
+                    <>
+                      <p class="v4-label">Result</p>
+                      <p class="v4-tool__big">{t.initial.value}{t.initial.unit && <small>{t.initial.unit}</small>}</p>
+                      {t.initial.category && <p class="v4-h4">{t.initial.category}</p>}
+                      {t.initial.rows && <div class="v4-tool__rows">{t.initial.rows.map(([k, v]) => <div><span>{k}</span><b>{v}</b></div>)}</div>}
+                      {t.initial.note && <p class="v4-body">{t.initial.note}</p>}
+                    </>
+                  )}
+                </div>
+              </form>
+            </section>
+          ))}
+          <p class="v4-caption" style="margin-top: var(--space-6)">
+            Estimates for general guidance only, not medical advice. Speak to a V4 Fitness coach or physiotherapist for a personal plan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v4-aboutclose">
+    <div class="v4-container">
+      <aside class="v4-teamcta v4-teamcta--solo" data-reveal aria-labelledby="tools-cta">
+        <div class="v4-teamcta__bg" aria-hidden="true">
+          <Image src={gym} alt="" widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" decoding="async" />
+        </div>
+        <div class="v4-teamcta__copy">
+          <p class="v4-shead__eyebrow">Next step</p>
+          <h2 class="v4-teamcta__title" id="tools-cta">Turn the numbers<br />into a <span class="v4-accent">plan.</span></h2>
+          <p class="v4-teamcta__text">A V4 Fitness coach can turn these estimates into training and nutrition that fit your goal.</p>
+          <div class="v4-teamcta__actions">
+            <Button href="/contact/" arrow>Talk to a coach</Button>
+            <a class="v4-hero__secondary" href="/coaches/"><span>Meet the coaches</span><Icon name="arrow" size={16} /></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import * as calc from "@/lib/calculators";
+
+  type Values = Record<string, string>;
+  const n = (v: Values, k: string) => {
+    const x = parseFloat(v[k] ?? "");
+    return Number.isFinite(x) ? x : 0;
+  };
+  const sexOf = (v: Values) => (v.sex === "female" ? "female" : "male") as calc.Sex;
+
+  const compute: Record<string, (v: Values) => calc.Result | null> = {
+    bmi: (v) => calc.bmi(n(v, "height"), n(v, "weight")),
+    bmr: (v) => calc.bmr(sexOf(v), n(v, "age"), n(v, "height"), n(v, "weight")),
+    tdee: (v) => calc.tdee(sexOf(v), n(v, "age"), n(v, "height"), n(v, "weight"), n(v, "factor")),
+    calories: (v) => calc.calorieGoal(n(v, "tdee"), n(v, "goal")),
+    bodyfat: (v) => calc.bodyFat(sexOf(v), n(v, "height"), n(v, "neck"), n(v, "waist"), n(v, "hip")),
+    readiness: (v) => calc.readiness(n(v, "pushups"), n(v, "plank"), n(v, "hr"), n(v, "workouts")),
+    workout: (v) => calc.workout(v.goal ?? "General fitness", n(v, "days")),
+  };
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function render(r: calc.Result | null): string {
+    if (!r) return '<p class="v4-label">Result</p><p class="v4-body">Check the values above to see your result.</p>';
+    return [
+      '<p class="v4-label">Result</p>',
+      `<p class="v4-tool__big">${esc(r.value)}${r.unit ? `<small>${esc(r.unit)}</small>` : ""}</p>`,
+      r.category ? `<p class="v4-h4">${esc(r.category)}</p>` : "",
+      r.rows ? `<div class="v4-tool__rows">${r.rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : "",
+      r.note ? `<p class="v4-body">${esc(r.note)}</p>` : "",
+    ].join("");
+  }
+
+  document.querySelectorAll<HTMLFormElement>("form[data-tool]").forEach((form) => {
+    const out = form.querySelector<HTMLElement>("[data-result]")!;
+    const fn = compute[form.dataset.tool!];
+    const update = () => {
+      const values = Object.fromEntries(new FormData(form).entries()) as Values;
+      out.innerHTML = render(fn(values));
+    };
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+    form.addEventListener("submit", (e) => e.preventDefault());
+  });
+
+  // Accessible tabs: arrow keys, Home/End, roving tabindex.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  function select(tab: HTMLButtonElement, focus = true) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+    });
+    if (focus) tab.focus();
+    history.replaceState(null, "", `#${tab.id.replace("tab-", "")}`);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t, false));
+    t.addEventListener("keydown", (e) => {
+      const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length]);
+    });
+  });
+  const fromHash = tabs.find((t) => t.id === `tab-${location.hash.slice(1)}`);
+  if (fromHash) select(fromHash, false);
+</script>

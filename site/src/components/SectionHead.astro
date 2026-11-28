@@ -1,0 +1,19 @@
+---
+/** Offset section heading: label in columns 1–3, heading in 4–12. */
+interface Props {
+  label: string;
+  id?: string;
+  center?: boolean;
+  level?: "h1" | "h2";
+}
+const { label, id, center = false, level = "h2" } = Astro.props;
+const Heading = level;
+---
+<div class:list={["v4-section-head", center && "v4-section-head--center"]}>
+  <p class="v4-label v4-section-head__label">{label}</p>
+  <div class="v4-section-head__body">
+    <Heading class={level === "h1" ? "v4-h1" : "v4-h2"} id={id} data-reveal><slot /></Heading>
+    {Astro.slots.has("lead") && <p class="v4-lead" data-reveal><slot name="lead" /></p>}
+    <slot name="after" />
+  </div>
+</div>

@@ -1,0 +1,21 @@
+---
+/** Closing call to action for the transformations section: cinematic panel on the gym image. */
+import { Image } from "astro:assets";
+import Button from "./Button.astro";
+import gym from "@/assets/hero/services-bg.webp";
+---
+<aside class="v4-tcta" data-reveal aria-labelledby="tcta-title">
+  <div class="v4-tcta__bg" aria-hidden="true">
+    <Image src={gym} alt="" widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" decoding="async" />
+  </div>
+  <div class="v4-tcta__inner">
+    <div>
+      <p class="v4-shead__eyebrow">Your turn</p>
+      <h3 class="v4-tcta__title" id="tcta-title">Your transformation<br />starts <span class="v4-accent">here.</span></h3>
+      <p class="v4-tcta__text">Take the first step towards becoming stronger, healthier and more confident.</p>
+    </div>
+    <div class="v4-tcta__actions">
+      <Button href="/contact/" arrow>Start your journey</Button>
+    </div>
+  </div>
+</aside>

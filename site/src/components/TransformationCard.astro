@@ -1,0 +1,44 @@
+---
+/**
+ * Compact transformation story in the premium card shell (shared look with coach cards):
+ * before | after joined in one frame with a seam, weights on each half, then category
+ * and the change. Links to the story on /transformations/ unless link={false}.
+ * Only verified, consented stories reach this component.
+ */
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { changeKg, storyId, type Story } from "@/lib/transformations";
+
+interface Props { story: Story; link?: boolean; index?: number }
+const { story, link = true, index } = Astro.props;
+const t = story.data;
+const branch = t.branch ? await getEntry(t.branch) : null;
+const change = changeKg(story);
+const who = t.member ?? "V4 Fitness member";
+const Tag = link ? "a" : "article";
+const extra = [t.duration, branch?.data.name, t.member].filter(Boolean);
+---
+<Tag class="v4-tcard" id={link ? undefined : storyId(story)} href={link ? `/transformations/#${storyId(story)}` : undefined} data-reveal>
+  <div class="v4-tcard__frame">
+    <figure class="v4-tcard__half">
+      <Image src={t.before} alt={`${who} before${t.startKg ? `, ${t.startKg} kg` : ""}`} widths={[320, 480, 720]}
+        sizes="(min-width: 1024px) 15vw, 45vw" loading="lazy" decoding="async" />
+      <figcaption>Before{t.startKg && <b>{t.startKg} kg</b>}</figcaption>
+    </figure>
+    <figure class="v4-tcard__half v4-tcard__half--after">
+      <Image src={t.after} alt={`${who} after${t.endKg ? `, ${t.endKg} kg` : ""}`} widths={[320, 480, 720]}
+        sizes="(min-width: 1024px) 15vw, 45vw" loading="lazy" decoding="async" />
+      <figcaption>After{t.endKg && <b>{t.endKg} kg</b>}</figcaption>
+    </figure>
+    {index !== undefined && <span class="v4-tcard__index" aria-hidden="true">{String(index).padStart(2, "0")}</span>}
+    <span class="v4-tcard__seam" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+  </div>
+  <div class="v4-tcard__info">
+    <p class="v4-tcard__category"><span class="v4-tcard__pip"></span>{t.category}</p>
+    {change && <p class="v4-tcard__change"><span>{change.sign}</span>{change.value}<small>kg</small></p>}
+    {link && <span class="v4-tcard__go" aria-hidden="true"><Icon name="arrow" size={16} /></span>}
+    {extra.length > 0 && <p class="v4-tcard__extra">{extra.join(" · ")}</p>}
+    {t.quote && <p class="v4-tcard__quote">&ldquo;{t.quote}&rdquo;</p>}
+  </div>
+</Tag>

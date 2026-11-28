@@ -1,0 +1,76 @@
+---
+/**
+ * Featured member transformation: an accessible before/after comparison slider
+ * (drag, tap or arrow keys; a native range input drives it) beside the story.
+ * Only data supplied by V4 Fitness is shown; name, duration and quote appear
+ * once they are added to content/transformations.json.
+ */
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { changeKg, storyId, type Story } from "@/lib/transformations";
+import storyBg from "@/assets/transformations/featured-bg.webp";
+
+interface Props { story: Story }
+const { story } = Astro.props;
+const t = story.data;
+const branch = t.branch ? await getEntry(t.branch) : null;
+const change = changeKg(story);
+const who = t.member ?? "V4 Fitness member";
+---
+<article class="v4-tfeature v4-tfeature--panel" id={storyId(story)} aria-label={`${who}: ${t.category}`}>
+  <div class="v4-tfeature__bg" aria-hidden="true">
+    <Image src={storyBg} alt="" width={368} height={632} loading="lazy" decoding="async" />
+  </div>
+  <div class="v4-tfeature__media">
+  <div class="v4-compare" data-compare data-reveal>
+    <Image class="v4-compare__img" src={t.after} alt={`${who} after${t.endKg ? `, ${t.endKg} kg` : ""}`}
+      widths={[480, 720, 840]} sizes="(min-width: 1024px) 46vw, 92vw" loading="lazy" decoding="async" />
+    <div class="v4-compare__before" aria-hidden="false">
+      <Image class="v4-compare__img" src={t.before} alt={`${who} before${t.startKg ? `, ${t.startKg} kg` : ""}`}
+        widths={[480, 720, 840]} sizes="(min-width: 1024px) 46vw, 92vw" loading="lazy" decoding="async" />
+    </div>
+    <span class="v4-compare__tag v4-compare__tag--before">Before{t.startKg && <b>{t.startKg} kg</b>}</span>
+    <span class="v4-compare__tag v4-compare__tag--after">After{t.endKg && <b>{t.endKg} kg</b>}</span>
+    <div class="v4-compare__handle" aria-hidden="true"><span><Icon name="chevron" size={16} /><Icon name="chevron" size={16} /></span></div>
+    <input class="v4-compare__range" type="range" min="0" max="100" value="50" step="1"
+      aria-label="Compare before and after: slide to reveal" />
+  </div>
+  <p class="v4-tfeature__hint" aria-hidden="true"><Icon name="chevron" size={16} /><span>Drag to compare</span><Icon name="chevron" size={16} /></p>
+  </div>
+
+  <div class="v4-tfeature__story">
+    <p class="v4-tfeature__badge"><span class="v4-tfeature__dot"></span>Featured story</p>
+    <p class="v4-shead__eyebrow v4-tfeature__eyebrow">{t.category}</p>
+    {change && (
+      <p class="v4-tfeature__change" data-reveal>
+        <span class="v4-tfeature__sign">{change.sign}</span>{change.value}<small>kg</small>
+      </p>
+    )}
+    {t.quote && <blockquote class="v4-tfeature__quote" data-reveal>&ldquo;{t.quote}&rdquo;</blockquote>}
+    {t.startKg && t.endKg && (
+      <div class="v4-tfeature__track" data-reveal aria-label={`From ${t.startKg} kg to ${t.endKg} kg`}>
+        <span class="v4-tfeature__kg"><small>Started</small>{t.startKg} kg</span>
+        <span class="v4-tfeature__rail" aria-hidden="true"><i></i></span>
+        <span class="v4-tfeature__kg v4-tfeature__kg--now"><small>Now</small>{t.endKg} kg</span>
+      </div>
+    )}
+    {(t.duration || branch || t.member) && (<dl class="v4-tfeature__meta" data-reveal>
+      {t.duration && <div><dt>Duration</dt><dd>{t.duration}</dd></div>}
+      {branch && <div><dt>Branch</dt><dd>{branch.data.name}</dd></div>}
+      {t.member && <div><dt>Member</dt><dd>{t.member}</dd></div>}
+    </dl>)}
+    <a class="v4-tfeature__go" href="/transformations/"><span>See all transformations</span><span class="v4-tfeature__goicon" aria-hidden="true"><Icon name="arrow" size={16} /></span></a>
+  </div>
+</article>
+
+<script>
+  // Drives the comparison from the range input (works with mouse, touch and keyboard).
+  document.querySelectorAll<HTMLElement>("[data-compare]").forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>(".v4-compare__range");
+    if (!range) return;
+    const set = () => root.style.setProperty("--pos", `${range.value}%`);
+    range.addEventListener("input", set);
+    set();
+  });
+</script>

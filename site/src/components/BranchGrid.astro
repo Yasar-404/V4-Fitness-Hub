@@ -1,0 +1,11 @@
+---
+/** Three-up branch grid. */
+import BranchCard from "./BranchCard.astro";
+import type { Branch } from "@/lib/branches";
+
+interface Props { branches: Branch[]; headingLevel?: "h2" | "h3" }
+const { branches, headingLevel = "h3" } = Astro.props;
+---
+<div class="v4-bgrid" data-stagger>
+  {branches.map((b) => <BranchCard branch={b} headingLevel={headingLevel} />)}
+</div>

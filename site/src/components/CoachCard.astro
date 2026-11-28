@@ -1,0 +1,57 @@
+---
+/**
+ * Premium coach card: a dark, softly rounded card with a fine gradient edge holding
+ * an inset, studio-lit portrait (one shared grade) and a caption block below it.
+ * Each photo is placed by its own `portrait` values (content/coaches.json).
+ * Experience and specializations show when set; certifications only when verified.
+ */
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { getEntry } from "astro:content";
+import Icon from "./Icon.astro";
+
+interface Props {
+  coach: CollectionEntry<"coaches">;
+  headingLevel?: "h2" | "h3";
+  /** Load the photo immediately (for cards visible on first paint). */
+  eager?: boolean;
+}
+const { coach, headingLevel = "h3", eager = false } = Astro.props;
+const c = coach.data;
+const branch = c.branch ? await getEntry(c.branch) : null;
+const certs = c.certificationsVerified ? c.certifications : [];
+// Optional profile details: experience first, then focus areas (each hidden when empty).
+const focus = [c.experience, ...c.specializations].filter((x): x is string => Boolean(x));
+const p = c.portrait ?? { x: 50, faceY: 35, zoom: 1 };
+const Heading = headingLevel;
+// Every role uses the same accent title treatment (blue small caps with a dash).
+const initials = c.name.replace(/^Dr\.?\s*/i, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const handle = c.instagram ? "@" + c.instagram.replace(/\/+$/, "").split("/").pop() : null;
+---
+<article class="v4-coach is-lead" data-reveal>
+  <div class="v4-coach__frame" style={`--px: ${p.x}%; --fy: ${p.faceY}; --z: ${p.zoom}`}>
+    {c.image ? (
+      <Image src={c.image} alt={`${c.name}, ${c.role} at V4 Fitness`} widths={[360, 560, 800]}
+        sizes="(min-width: 1024px) 24vw, (min-width: 640px) 46vw, 92vw" loading={eager ? "eager" : "lazy"} decoding="async" />
+    ) : (
+      <div class="v4-coach__monogram" role="img" aria-label={`${c.name}, ${c.role} at V4 Fitness (photo coming soon)`}>
+        <span>{initials}</span>
+      </div>
+    )}
+  </div>
+
+  <div class="v4-coach__info">
+    <p class="v4-coach__role">
+      <span class="v4-coach__pip" aria-hidden="true"></span>{c.role}{branch && <><span class="v4-slash"></span>{branch.data.name}</>}
+    </p>
+    <Heading class="v4-coach__name">{c.name}</Heading>
+    {c.instagram && (
+      <a class="v4-coach__social" href={c.instagram} target="_blank" rel="noopener"
+        aria-label={`${c.name} on Instagram (${handle})`} title={handle ?? undefined}>
+        <Icon name="instagram" size={16} />
+      </a>
+    )}
+    {focus.length > 0 && <p class="v4-coach__certs">{focus.join(" · ")}</p>}
+    {certs.length > 0 && <p class="v4-coach__certs">{certs.join(" · ")}</p>}
+  </div>
+</article>

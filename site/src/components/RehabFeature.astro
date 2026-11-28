@@ -1,0 +1,61 @@
+---
+/**
+ * Physiotherapy & rehabilitation feature (home).
+ * Desktop: the physiotherapy-room photograph fills the right ~60% of the section
+ * at full height and dissolves into the black on its left edge, so copy and image
+ * share one space instead of sitting in two boxes. Below 1024px the photograph
+ * leads and the copy rises into its faded lower edge.
+ * Copy supplied by the client; the CTA links to the Madhavaram branch page.
+ */
+import { Image } from "astro:assets";
+import rehabRoom from "@/assets/features/rehab-room.webp";
+import Icon, { type IconName } from "./Icon.astro";
+import Button from "./Button.astro";
+import { branchUrl, getBranches } from "@/lib/branches";
+
+interface Props { label: string }
+const { label } = Astro.props;
+
+const madhavaram = (await getBranches()).find((b) => b.id === "madhavaram");
+const href = madhavaram ? branchUrl(madhavaram) : "/branches/";
+
+const highlights: { title: string; icon: IconName }[] = [
+  { title: "Injury Recovery", icon: "rx-injury" },
+  { title: "Mobility Training", icon: "rx-mobility" },
+  { title: "Post-surgery Rehabilitation", icon: "rx-surgery" },
+  { title: "Sports Rehabilitation", icon: "svc-sports" },
+];
+---
+<section class="v4-rehab" aria-labelledby="rehab-title">
+  <figure class="v4-rehab__media" data-reveal="image">
+    <Image src={rehabRoom} alt="Physiotherapy room with a treatment table, therapy equipment and recovery tools"
+      widths={[640, 960, 1280, 1774]} sizes="(min-width: 1024px) 62vw, 100vw" loading="lazy" decoding="async" />
+  </figure>
+
+  <div class="v4-container v4-rehab__inner">
+    <div class="v4-rehab__copy">
+      <p class="v4-shead__eyebrow">{label}</p>
+      <h2 class="v4-rehab__title" id="rehab-title" data-reveal>Rehab &amp;<br /><span class="v4-accent">recovery.</span></h2>
+      <p class="v4-rehab__lede" data-reveal>
+        Our Madhavaram branch offers dedicated fitness and rehabilitation support, bringing recovery, mobility and
+        performance together under one roof.
+      </p>
+
+      <ul class="v4-rehab__services" data-reveal>
+        {highlights.map((h, i) => (
+          <li>
+            <div class="v4-rehab__svc-head">
+              <span class="v4-rehab__icon"><Icon name={h.icon} size={20} /></span>
+              <span class="v4-rehab__num">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <span class="v4-rehab__svc">{h.title}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="v4-rehab__cta" data-reveal>
+        <Button href={href} arrow>Explore rehabilitation</Button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,161 @@
+/* ===== Branch cards (editorial) =========================================
+   Full-bleed photograph, identity set over it. Three identical cards on an
+   equal grid. The name scales with the card's own width (container units)
+   and never wraps. Hover: slow image zoom, border brightens, rule + arrow.
+   ======================================================================= */
+.v4-bgrid { display: grid; grid-template-columns: 1fr; gap: clamp(.75rem, .4rem + 1.2vw, 1.5rem); }
+@media (min-width: 768px) { .v4-bgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.v4-bcard {
+  --bcard-ratio: 4 / 5;
+  --bcard-pad: clamp(1.125rem, 7cqi, 2rem);
+  container-type: inline-size;
+  position: relative; isolation: isolate; overflow: hidden; display: block;
+  aspect-ratio: var(--bcard-ratio);
+  color: var(--v4-white); background: var(--v4-graphite);
+}
+@media (min-width: 768px) and (max-width: 1023px) { .v4-bcard { --bcard-ratio: 2 / 3; } }
+/* Photograph + overlay */
+.v4-bcard__media { position: absolute; inset: 0; z-index: -1; }
+.v4-bcard__media img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(.9) contrast(1.05) brightness(.9);
+  transition: transform 1400ms var(--ease-out), filter 700ms var(--ease-out);
+}
+.v4-bcard__media::after {
+  content: ""; position: absolute; inset: 0;
+}
+.v4-bcard.is-soon .v4-bcard__media img { filter: saturate(.35) contrast(1.05) brightness(.8); }
+/* Hairline frame, drawn above the image */
+.v4-bcard::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+}
+/* Top row */
+.v4-bcard__top {
+  position: absolute; inset: 0 0 auto; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+  padding: var(--bcard-pad) var(--bcard-pad) 0;
+}
+/* Top-row labels sit on a small dark backing so they read over any photograph */
+.v4-bcard__index, .v4-bcard__status {
+  display: inline-flex; align-items: center;
+}
+.v4-bcard__index { font-size: 12px; color: rgb(255 255 255 / .9); font-variant-numeric: tabular-nums; }
+.v4-bcard__status {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--v4-white);
+}
+.v4-bcard.is-soon .v4-bcard__status { color: var(--v4-blue-300); }
+/* Bottom block */
+.v4-bcard__body { position: absolute; inset: auto 0 0; z-index: 1; padding: 0 var(--bcard-pad) var(--bcard-pad); }
+.v4-bcard__name {
+  font-family: var(--font-display); font-weight: 600; text-transform: uppercase;
+  /* fits the longest word in ~84% of the card width; multi-word names break between words only */
+  font-size: min(2.625rem, 10.5cqi, calc(84cqi / (var(--name-chars, 11) * .7)));
+  line-height: .95; letter-spacing: -.035em;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none; text-wrap: balance;
+}
+.v4-bcard__line {
+  margin-top: var(--space-3); max-width: 30ch;
+  font-size: clamp(.8125rem, 3.6cqi, .9375rem); line-height: 1.45; color: rgb(255 255 255 / .78);
+  min-height: calc(2 * 1.45em); /* keeps the actions aligned across cards */
+}
+.v4-bcard__action {
+  position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 44px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+.v4-bcard__action::before { /* accent rule draws across on hover */
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--v4-blue-300);
+  transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out);
+}
+.v4-bcard__action .v4-icon { transition: transform var(--dur-base) var(--ease-out); }
+.v4-bcard.is-soon .v4-bcard__action { color: var(--v4-blue-300); }
+/* Hover / focus */
+.v4-bcard:hover .v4-bcard__media img, .v4-bcard:focus-visible .v4-bcard__media img { transform: scale(1.05); filter: saturate(.95) contrast(1.05) brightness(1); }
+.v4-bcard.is-soon:hover .v4-bcard__media img, .v4-bcard.is-soon:focus-visible .v4-bcard__media img { filter: saturate(.45) contrast(1.05) brightness(.9); }
+.v4-bcard:hover .v4-bcard__action::before, .v4-bcard:focus-visible .v4-bcard__action::before { transform: scaleX(1); }
+.v4-bcard:hover .v4-bcard__action .v4-icon, .v4-bcard:focus-visible .v4-bcard__action .v4-icon { transform: translateX(4px); }
+.v4-bcard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+/* In the two-up "other branches" grid on branch pages, use a landscape frame */
+.v4-related .v4-bcard { --bcard-ratio: 4 / 5; }
+@media (min-width: 768px) { .v4-related .v4-bcard { --bcard-ratio: 4 / 3; } }
+/* Section intro used with the grid: eyebrow + heading left, copy + link right */
+.v4-shead { display: grid; gap: var(--space-6); margin-bottom: clamp(2rem, 1rem + 3vw, 3.5rem); }
+.v4-shead__eyebrow {
+  display: flex; align-items: center; gap: 14px; margin-bottom: clamp(1rem, .8rem + .6vw, 1.5rem);
+  font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--color-text-muted);
+}
+.v4-shead__eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--v4-blue-300); }
+.v4-shead__aside p { font-size: clamp(1rem, .95rem + .25vw, 1.125rem); line-height: 1.6; color: var(--color-text-secondary); max-width: 40ch; }
+.v4-shead__link { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--space-5); min-height: 44px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text); }
+.v4-shead__link span { padding-bottom: 5px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 480ms var(--ease-out); }
+.v4-shead__link:hover span { background-size: 0 1px; background-position: 100% 100%; }
+.v4-shead__link .v4-icon { margin-bottom: 5px; transition: transform var(--dur-base) var(--ease-out); }
+.v4-shead__link:hover .v4-icon { transform: translateX(4px); }
+@media (min-width: 1024px) {
+  .v4-shead { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gap); align-items: end; }
+  .v4-shead__main { grid-column: 1 / span 7; }
+  .v4-shead__aside { grid-column: 9 / -1; padding-bottom: .35rem; }
+}
+.v4-section--branches { padding-block: clamp(4.5rem, 2.5rem + 6vw, 8.5rem); }
+
+/* ===== Branch cards: premium layer ========================================
+   Rounded shell with gradient hairline (blue on hover) and lift; frosted pill
+   labels; a figures row from branch data; soft light behind the section.
+   ======================================================================= */
+.v4-section--branches { position: relative; isolation: isolate; overflow: clip; }
+.v4-section--branches::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -10% -20% auto auto; width: 70%; height: 80%;
+  background: radial-gradient(closest-side, rgb(26 112 172 / .12), rgb(26 112 172 / 0));
+}
+.v4-bcard {
+  border-radius: 20px;
+  box-shadow: 0 40px 80px -45px rgb(0 0 0 / .95);
+  transition: transform 700ms var(--ease-out), box-shadow 700ms var(--ease-out);
+}
+.v4-bcard::after { /* gradient hairline replaces the flat frame */
+  border-radius: inherit; padding: 1px; box-shadow: none;
+  background: linear-gradient(160deg, rgb(255 255 255 / .24), rgb(255 255 255 / .06) 35%, rgb(255 255 255 / .04) 70%, rgb(255 255 255 / .12));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: background 600ms var(--ease-out), opacity 600ms;
+}
+.v4-bcard:hover, .v4-bcard:focus-visible { transform: translateY(-6px); box-shadow: 0 50px 90px -45px rgb(0 0 0 / 1); }
+.v4-bcard:hover::after, .v4-bcard:focus-visible::after {
+  box-shadow: none;
+  background: linear-gradient(160deg, rgb(74 159 227 / .75), rgb(74 159 227 / .15) 40%, rgb(255 255 255 / .06) 75%, rgb(74 159 227 / .35));
+}
+@media (prefers-reduced-motion: reduce) { .v4-bcard:hover, .v4-bcard:focus-visible { transform: none; } }
+.v4-bcard__media { border-radius: inherit; overflow: hidden; }
+.v4-bcard__media::after {
+  background:
+    linear-gradient(to top, rgb(10 10 11 / .96) 0%, rgb(10 10 11 / .78) 30%, rgb(10 10 11 / .2) 56%, rgb(10 10 11 / 0) 68%),
+    linear-gradient(to bottom, rgb(10 10 11 / .7) 0%, rgb(10 10 11 / .3) 14%, rgb(10 10 11 / 0) 28%),
+    radial-gradient(80% 50% at 0% 100%, rgb(26 112 172 / .22), rgb(26 112 172 / 0) 70%);
+}
+/* frosted pill labels */
+.v4-bcard__index, .v4-bcard__status {
+  min-height: 30px; padding: 0 12px; border-radius: 999px;
+  background: rgb(10 10 11 / .45); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+}
+.v4-bcard__index { font-family: var(--font-display); font-weight: 500; letter-spacing: .08em; }
+/* figures row */
+.v4-bcard__figures {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-5) 0 0;
+  border-top: 1px solid rgb(255 255 255 / .14);
+}
+.v4-bcard__figures div { padding-top: var(--space-4); }
+.v4-bcard__figures div + div { padding-left: var(--space-4); border-left: 1px solid rgb(255 255 255 / .14); margin-top: var(--space-4); padding-top: 0; }
+.v4-bcard__figures dt { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
+.v4-bcard__figures dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.25rem, 7cqi, 1.625rem); letter-spacing: -.02em; line-height: 1.1; }
+.v4-bcard__figures dd span { color: var(--v4-blue-300); }
+.v4-bcard__figures div:only-child { grid-column: 1 / -1; }
+.v4-bcard.is-soon .v4-bcard__figures dd { color: var(--v4-white); }
+.v4-bcard__figures div:first-child { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.v4-bcard__figures div + div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.v4-bcard__figures dt { margin-top: 4px; }
+.v4-bcard__figures dd { margin-top: 0; }
+.v4-bcard__action { margin-top: var(--space-4); border-top: 0; padding-top: var(--space-2); }
+.v4-bcard__action::before { top: auto; bottom: -1px; }
+/* "Other branches" cards: landscape only once there is room for the figures row */
+@media (min-width: 768px) and (max-width: 1023px) { .v4-related .v4-bcard { --bcard-ratio: 4 / 5; } }

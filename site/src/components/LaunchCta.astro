@@ -1,0 +1,71 @@
+---
+/**
+ * Launch panel for a branch that is not open yet. Every fact comes from branches.json:
+ * the opening date shows "To be announced" until `openingDate` is set. When the branch
+ * is in pre-booking, the panel leads with pre-booking on WhatsApp, a call line and the map.
+ * Imagery is the branch's representative render (not a photo of the site).
+ */
+import { Image } from "astro:assets";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import { BRAND } from "@/lib/brand";
+import { branchUrl, indexLabel, isPreBooking, preBookUrl, statusLabel, type Branch } from "@/lib/branches";
+
+interface Props { branch: Branch }
+const { branch: b } = Astro.props;
+const d = b.data;
+const pre = isPreBooking(b);
+const opens = d.openingDate
+  ? new Date(d.openingDate).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
+  : "To be announced";
+const ig = d.contact?.instagram ? { url: d.contact.instagram } : BRAND.instagram[0];
+---
+<section class="v4-launch-wrap" aria-labelledby={`cta-${b.id}`}>
+  <div class="v4-container">
+    <div class:list={["v4-launch", pre && "is-prebook"]} data-reveal>
+      {d.card && (
+        <div class="v4-launch__media" aria-hidden="true">
+          <Image src={d.card.src} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 60vw, 100vw" loading="lazy" decoding="async" />
+        </div>
+      )}
+      <span class="v4-launch__index" aria-hidden="true">{indexLabel(b)}</span>
+
+      <div class="v4-launch__body">
+        <p class="v4-launch__badge"><span class="v4-launch__pulse"></span>{d.name} · {statusLabel(b)}</p>
+        <h2 class="v4-launch__title" id={`cta-${b.id}`}>The next V4<br />is <span class="v4-accent">coming.</span></h2>
+        <p class="v4-launch__lede">
+          {d.positioning} {d.summary}
+          {pre && <> <b>Pre-booking is open now.</b></>}
+        </p>
+        <div class="v4-launch__actions">
+          {pre ? (
+            <>
+              <Button href={preBookUrl(b)!} icon="whatsapp">Pre-book on WhatsApp</Button>
+              <a class="v4-launch__link" href={branchUrl(b)}><span>Discover {d.name}</span><Icon name="arrow" size={16} /></a>
+            </>
+          ) : (
+            <>
+              <Button href={branchUrl(b)} arrow>Discover {d.name}</Button>
+              <a class="v4-launch__link" href={ig.url} target="_blank" rel="noopener">
+                <Icon name="instagram" size={16} /><span>Get launch updates</span><Icon name="arrow" size={16} />
+              </a>
+            </>
+          )}
+        </div>
+      </div>
+
+      <dl class:list={["v4-launch__facts", pre && "v4-launch__facts--4"]}>
+        <div><dt>Branch</dt><dd>{indexLabel(b)}</dd></div>
+        <div><dt>Opening</dt><dd>{opens}</dd></div>
+        {pre && d.contact ? (
+          <>
+            <div><dt>Pre-book</dt><dd><a href={`tel:${d.contact.tel}`}>{d.contact.phone}</a></dd></div>
+            <div><dt>Location</dt><dd>{d.contact.mapUrl ? <a href={d.contact.mapUrl} target="_blank" rel="noopener">{d.name}<Icon name="arrow" size={16} /></a> : d.name}</dd></div>
+          </>
+        ) : (
+          <div><dt>Location</dt><dd>{d.name}, {BRAND.region}</dd></div>
+        )}
+      </dl>
+    </div>
+  </div>
+</section>

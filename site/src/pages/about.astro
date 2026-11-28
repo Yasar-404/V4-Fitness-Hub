@@ -1,0 +1,175 @@
+---
+/**
+ * Brand story. Every factual line derives from branches.json (years, names, figures),
+ * so the story can't drift from the data and grows with each new branch.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import BranchGrid from "@/components/BranchGrid.astro";
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { Image } from "astro:assets";
+import heroImage from "@/assets/hero/home-hero.webp";
+import { BRAND } from "@/lib/brand";
+import { branchUrl, formatStat, getBranches, isOpen, isPreBooking, statusLabel } from "@/lib/branches";
+
+const branches = await getBranches();
+const open = branches.filter(isOpen);
+const first = open[0];
+const clientStat = (b: (typeof branches)[number]) => b.data.stats.find((s) => /client/i.test(s.label));
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const values = [
+  { k: "Consistency", t: "The same standard, every visit.", d: "Training works when it's repeated. Every branch runs to one standard, so progress doesn't depend on which day you come in." },
+  { k: "Expertise", t: "Certified trainers at every branch.", d: "Each open branch is staffed by certified trainers, with a physiotherapist available for support." },
+  { k: "Community", t: "Built by the people who train here.", d: "V4 Fitness grew one member at a time, from a single floor in Kodungaiyur to a brand across North Chennai." },
+  { k: "Growth", t: "Always the next branch.", d: "Every new location is held to the standard set by the first, and it carries the same name for a reason." },
+];
+const closingImage = first?.data.cover ?? first?.data.card?.src ?? heroImage;
+---
+<BaseLayout
+  title={`About | ${BRAND.name}`}
+  description={`The ${BRAND.name} story: from ${first?.data.name ?? "North Chennai"} in ${first?.data.established ?? ""} to ${branches.length} branches across ${BRAND.region}.`}
+>
+  <!-- Header -->
+  <section class="v4-teamhero v4-abouthero" aria-labelledby="about-title">
+    <div class="v4-container">
+      <Breadcrumb items={[{ name: "Home", href: "/" }, { name: "About", href: "/about/" }]} />
+      <div class="v4-abouthero__grid">
+        <div>
+          <p class="v4-shead__eyebrow">Our story</p>
+          <h1 class="v4-teamhero__title" id="about-title" data-reveal>Built in<br />North <span class="v4-accent">Chennai.</span></h1>
+        </div>
+        <p class="v4-abouthero__lede" data-reveal>
+          {BRAND.name} started with one floor in {first?.data.name} in {first?.data.established}.
+          Today it is {branches.length} branches, held to one promise.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cinematic band with the promise -->
+  <section class="v4-aboutband" aria-label="Our promise">
+    <div class="v4-container">
+      <figure class="v4-aboutband__frame" data-reveal>
+        <Image src={heroImage} alt="" widths={[640, 1024, 1600, 1920]} sizes="(min-width: 1440px) 1328px, 100vw" loading="eager" decoding="async" />
+        <figcaption>
+          <span class="v4-aboutband__mark" aria-hidden="true">&ldquo;</span>
+          <span class="v4-aboutband__quote">{BRAND.promise}</span>
+          <span class="v4-aboutband__by">The {BRAND.name} promise</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Timeline: generated from the branch data -->
+  <section class="v4-aboutline" aria-labelledby="timeline-title">
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">Timeline</p>
+          <h2 class="v4-h2" id="timeline-title" data-reveal>From one floor<br />to <span class="v4-accent">{branches.length} branches.</span></h2>
+        </div>
+      </header>
+      <ol class="v4-tl">
+        {branches.map((b) => {
+          const clients = clientStat(b);
+          const img = b.data.cover ?? b.data.card?.src;
+          const soon = !isOpen(b);
+          return (
+            <li class:list={["v4-tl__item", soon && "is-soon"]} data-reveal>
+              <span class="v4-tl__node" aria-hidden="true"></span>
+              <span class="v4-tl__year">{b.data.established ?? "Next"}</span>
+              <div class="v4-tl__body">
+                <p class="v4-tl__meta">Branch {pad(b.data.order)}{soon && <span> · {statusLabel(b)}</span>}</p>
+                <h3 class="v4-tl__name"><a href={branchUrl(b)}>{b.data.name}<Icon name="arrow" size={20} /></a></h3>
+                <p class="v4-tl__text">{b.data.summary}</p>
+                {clients && <p class="v4-tl__stat"><b>{formatStat(clients.value)}<span>{clients.suffix}</span></b> clients so far</p>}
+              </div>
+              {img && (
+                <a class="v4-tl__media" href={branchUrl(b)} tabindex="-1" aria-hidden="true">
+                  <Image src={img} alt="" widths={[360, 560]} sizes="(min-width: 1024px) 22vw, 90vw" loading="lazy" decoding="async" />
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="v4-aboutvalues" aria-labelledby="values-title">
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">What we stand for</p>
+          <h2 class="v4-h2" id="values-title" data-reveal>One standard.<br />Every <span class="v4-accent">branch.</span></h2>
+        </div>
+        <div class="v4-shead__aside" data-reveal>
+          <p>Four principles every V4 Fitness branch is built and run on.</p>
+        </div>
+      </header>
+      <div class="v4-vcards" data-stagger>
+        {values.map((v, i) => (
+          <article class="v4-vcard" data-reveal>
+            <span class="v4-vcard__index" aria-hidden="true">{pad(i + 1)}</span>
+            <p class="v4-vcard__key"><span class="v4-vcard__num">{pad(i + 1)}</span>{v.k}</p>
+            <h3 class="v4-vcard__title">{v.t}</h3>
+            <p class="v4-vcard__text">{v.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Branches -->
+  <section class="v4-section v4-section--branches v4-section--alt" aria-labelledby="branches-title">
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">Branches</p>
+          <h2 class="v4-h2" id="branches-title" data-reveal>Find your <span class="v4-accent">V4.</span></h2>
+        </div>
+      </header>
+      <BranchGrid branches={branches} />
+    </div>
+  </section>
+
+  <!-- Closing -->
+  {open.length > 0 && (
+    <section class="v4-aboutclose">
+      <div class="v4-container">
+        <aside class="v4-teamcta v4-teamcta--solo" data-reveal aria-labelledby="about-cta">
+          <div class="v4-teamcta__bg" aria-hidden="true">
+            <Image src={closingImage} alt="" widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" decoding="async" />
+          </div>
+          <div class="v4-teamcta__copy">
+            <p class="v4-shead__eyebrow">Your next step</p>
+            <h2 class="v4-teamcta__title" id="about-cta">Start at the branch<br />nearest <span class="v4-accent">you.</span></h2>
+            <p class="v4-teamcta__text">Tell us your goal and your nearest branch, and the team will reply on WhatsApp with membership details.</p>
+            <div class="v4-teamcta__actions">
+              <Button href="/contact/" arrow>Enquire</Button>
+              <a class="v4-hero__secondary" href="/coaches/"><span>Meet the coaches</span><Icon name="arrow" size={16} /></a>
+            </div>
+          </div>
+          <nav class="v4-aboutclose__list" aria-label="Choose a branch">
+            <p class="v4-aboutclose__head"><span>Choose your branch</span><span>{pad(branches.length)}</span></p>
+            <ul>
+              {branches.map((b, i) => (
+                <li>
+                  <a class="v4-aboutclose__row" href={branchUrl(b)}>
+                    <span class="v4-aboutclose__num" aria-hidden="true">{pad(i + 1)}</span>
+                    <span class="v4-aboutclose__name">{b.data.name}</span>
+                    <span class:list={["v4-aboutclose__status", isPreBooking(b) && "is-prebook", !isOpen(b) && !isPreBooking(b) && "is-soon"]}>{statusLabel(b)}</span>
+                    <span class="v4-aboutclose__go" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,117 @@
+---
+/**
+ * Site header. Desktop: three zones (brand · primary links · CTA). Below 1024px:
+ * brand + Menu button opening a full-screen drawer. All branch data comes from branches.json.
+ */
+import { Image } from "astro:assets";
+import logo from "@/assets/brand/v4-logo.png";
+import Icon from "./Icon.astro";
+import Button from "./Button.astro";
+import { NAV, BRAND } from "@/lib/brand";
+import { branchUrl, getBranches, indexLabel, isOpen, statusLabel } from "@/lib/branches";
+
+const branches = await getBranches();
+const path = Astro.url.pathname;
+const inBranches = path.startsWith("/branches/");
+const meta = (b: (typeof branches)[number]) => statusLabel(b);
+---
+<header class="v4-nav" id="top">
+  <div class="v4-container v4-nav__inner">
+    <a class="v4-nav__brand" href="/" aria-label={`${BRAND.name}, home`}>
+      <Image src={logo} alt="" width={45} height={48} densities={[1, 2]} loading="eager" class="v4-nav__mark" />
+      <span class="v4-nav__wordmark" aria-hidden="true">
+        <b>{BRAND.name}</b>
+        <small>{BRAND.region}</small>
+      </span>
+    </a>
+
+    <nav class="v4-nav__primary" aria-label="Primary">
+      <ul class="v4-nav__links">
+        <li class="v4-dropdown" data-dropdown>
+          <button class="v4-nav__link" type="button" aria-expanded="false" aria-controls="dd-branches"
+            aria-current={inBranches ? "page" : undefined} data-dropdown-toggle>
+            Branches <Icon name="chevron" size={16} />
+          </button>
+          <div class="v4-dropdown__panel" id="dd-branches">
+            <p class="v4-dropdown__head">
+              <span>Our clubs</span><span>{BRAND.region}</span>
+            </p>
+            <ul class="v4-dropdown__list">
+              {branches.map((b, i) => (
+                <li style={`--i:${i}`}>
+                  <a class:list={["v4-dropdown__item", !isOpen(b) && "is-soon"]} href={branchUrl(b)}
+                    aria-current={path === branchUrl(b) ? "page" : undefined}>
+                    <span class="v4-dropdown__index">{indexLabel(b)}</span>
+                    <span class="v4-dropdown__text">
+                      <span class="v4-dropdown__name">{b.data.name}</span>
+                      <span class="v4-dropdown__meta">
+                        {!isOpen(b) && <span class="v4-dot v4-dot--soon"></span>}{meta(b)}
+                      </span>
+                    </span>
+                    <Icon name="arrow" size={16} class="v4-dropdown__arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="v4-dropdown__all" href="/branches/">
+              <span>Compare all branches</span><Icon name="arrow" size={16} />
+            </a>
+          </div>
+        </li>
+        {NAV.map((item) => (
+          <li><a class="v4-nav__link" href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="v4-nav__end">
+      <Button size="sm" href="/contact/" arrow class="v4-nav__cta">Book a visit</Button>
+      <button class="v4-burger" type="button" aria-expanded="false" aria-controls="v4-menu" aria-label="Open menu" data-menu-toggle>
+        <span class="v4-burger__text" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+        <span class="v4-burger__icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="v4-menu" id="v4-menu" aria-label="Site menu">
+  <div class="v4-menu__inner">
+    <div class="v4-menu__head" data-menu-item>
+      <p class="v4-menu__label">Our clubs</p>
+      <span class="v4-menu__count" aria-hidden="true">{String(branches.length).padStart(2, "0")}</span>
+    </div>
+    <ul class="v4-menu__branches">
+      {branches.map((b) => (
+        <li data-menu-item>
+          <a class:list={["v4-menu__branch", !isOpen(b) && "is-soon"]} href={branchUrl(b)}
+            aria-current={path === branchUrl(b) ? "page" : undefined}>
+            <span class="v4-menu__index">{indexLabel(b)}</span>
+            <span class="v4-menu__name">{b.data.name}</span>
+            <span class="v4-menu__meta"><span class:list={["v4-dot", isOpen(b) ? "v4-dot--open" : "v4-dot--soon"]} aria-hidden="true"></span>{meta(b)}</span>
+            <span class="v4-menu__go" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="v4-menu__explore" data-menu-item>
+      <p class="v4-menu__label">Explore</p>
+      <ul class="v4-menu__links">
+        {[...NAV, { label: "Tools", href: "/tools/" }, { label: "All branches", href: "/branches/" }].map((item) => (
+          <li><a href={item.href} aria-current={(item.href === "/branches/" ? path === item.href : path.startsWith(item.href)) ? "page" : undefined}><span>{item.label}</span><Icon name="arrow" size={16} /></a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="v4-menu__actions" data-menu-item>
+      <Button href="/contact/" arrow block>Book a visit</Button>
+    </div>
+
+    <div class="v4-menu__foot" data-menu-item>
+      <p class="v4-menu__label">Follow</p>
+      <ul class="v4-menu__social">
+        {BRAND.instagram.map((i) => <li><a href={i.url} target="_blank" rel="noopener"><Icon name="instagram" size={16} /><span>{i.handle}</span></a></li>)}
+      </ul>
+    </div>
+  </div>
+</div>

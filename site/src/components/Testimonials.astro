@@ -1,0 +1,118 @@
+---
+/**
+ * Member voices: an accessible scroll-snap carousel (no dependencies).
+ * Native horizontal scroll gives swipe on touch; prev/next buttons and arrow keys
+ * move one card at a time. No autoplay. The track bleeds to the right edge of the
+ * viewport so the next review peeks in when there are more than fit.
+ */
+import { getEntry } from "astro:content";
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props { items: CollectionEntry<"testimonials">[]; label?: string }
+const { items, label = "Member reviews" } = Astro.props;
+const cards = await Promise.all(items.map(async (t) => ({
+  t,
+  branch: t.data.branch ? await getEntry(t.data.branch) : null,
+  initials: t.data.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+})));
+---
+<div class="v4-voices" data-voices>
+  <div class="v4-voices__viewport" role="region" aria-roledescription="carousel" aria-label={label}>
+    <ul class="v4-voices__track" tabindex="0" aria-label={label}>
+      {cards.map(({ t, branch, initials }, i) => (
+        <li class:list={["v4-voice", t.data.placeholder && "is-sample"]} aria-roledescription="slide" aria-label={`${i + 1} of ${cards.length}`}>
+          <figure>
+            <span class="v4-voice__mark" aria-hidden="true">&ldquo;</span>
+            <div class="v4-voice__top">
+              {t.data.rating && (
+                <span class="v4-voice__rating">
+                  <span class="v4-voice__stars" role="img" aria-label={`Rated ${t.data.rating} out of 5`}>
+                    {Array.from({ length: 5 }, (_, k) => {
+                      // fill of this star: 1 full, .5 half, 0 empty
+                      const fill = Math.max(0, Math.min(1, t.data.rating! - k));
+                      return (
+                        <span class="v4-voice__star" style={`--fill:${fill * 100}%`}>
+                          <svg viewBox="0 0 20 20" aria-hidden="true" class="is-off"><path d="M10 1.8l2.47 5.3 5.8.68-4.3 3.96 1.15 5.73L10 14.6l-5.12 2.87 1.15-5.73-4.3-3.96 5.8-.68z" /></svg>
+                          {fill > 0 && <svg viewBox="0 0 20 20" aria-hidden="true" class="is-on"><path d="M10 1.8l2.47 5.3 5.8.68-4.3 3.96 1.15 5.73L10 14.6l-5.12 2.87 1.15-5.73-4.3-3.96 5.8-.68z" /></svg>}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span class="v4-voice__score" aria-hidden="true">{t.data.rating!.toFixed(1)}</span>
+                </span>
+              )}
+              {t.data.placeholder && <span class="v4-voice__sample">Sample · replace</span>}
+            </div>
+            <blockquote class="v4-voice__quote"><p>{t.data.quote}</p></blockquote>
+            <figcaption class="v4-voice__who">
+              <span class="v4-voice__avatar" aria-hidden="true">
+                {t.data.photo ? <Image src={t.data.photo} alt="" width={88} height={88} /> : initials}
+              </span>
+              <span class="v4-voice__id">
+                <span class="v4-voice__name">{t.data.name}</span>
+                <span class="v4-voice__meta">
+                  {branch && <span class="v4-voice__branch"><span class="v4-voice__pip"></span>{branch.data.name}</span>}
+                  {t.data.verified && <span class="v4-voice__verified"><Icon name="check" size={16} />Verified member</span>}
+                </span>
+              </span>
+              <span class="v4-voice__index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="v4-voices__bar">
+    <span class="v4-voices__count" aria-hidden="true"><b data-cur>01</b><span>/ {String(cards.length).padStart(2, "0")}</span></span>
+    <div class="v4-voices__progress" aria-hidden="true"><i></i></div>
+    <div class="v4-voices__nav">
+      <button class="v4-voices__btn" type="button" data-prev aria-label="Previous review"><Icon name="arrow" size={16} /></button>
+      <button class="v4-voices__btn" type="button" data-next aria-label="Next review"><Icon name="arrow" size={16} /></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-voices]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>(".v4-voices__track");
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-next]");
+    const fill = root.querySelector<HTMLElement>(".v4-voices__progress i");
+    const cur = root.querySelector<HTMLElement>("[data-cur]");
+    if (!track || !prev || !next) return;
+    const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+    const step = () => {
+      const card = track.querySelector<HTMLElement>(".v4-voice");
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.offsetWidth + gap : track.clientWidth;
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const visible = root.querySelector<HTMLElement>(".v4-voices__viewport")!.clientWidth;
+      const last = track.lastElementChild as HTMLElement | null;
+      // every review already fits inside the content column: no controls needed
+      const fits = !last || last.offsetLeft + last.offsetWidth <= visible + 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      root.classList.toggle("is-static", fits || max <= 2);
+      if (cur) cur.textContent = String(Math.min(track.children.length, Math.round(track.scrollLeft / step()) + 1)).padStart(2, "0");
+      if (fill) {
+        const ratio = Math.min(1, track.clientWidth / track.scrollWidth);
+        fill.style.width = `${ratio * 100}%`;
+        fill.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * ((1 - ratio) / ratio) * 100 : 0}%)`;
+      }
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: smooth() }));
+    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: smooth() }));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: step(), behavior: smooth() }); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -step(), behavior: smooth() }); }
+    });
+    track.addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  });
+</script>

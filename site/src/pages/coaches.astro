@@ -1,0 +1,125 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import CoachCard from "@/components/CoachCard.astro";
+import Button from "@/components/Button.astro";
+import { Image } from "astro:assets";
+import gym from "@/assets/hero/home-hero.webp";
+import Icon from "@/components/Icon.astro";
+import { BRAND } from "@/lib/brand";
+import { formatStat, getBranches, getPublishedCoaches, isOpen } from "@/lib/branches";
+
+const coaches = await getPublishedCoaches();
+const branches = (await getBranches()).filter(isOpen);
+// Branch filter appears only once coaches are assigned to branches.
+const filterable = branches.filter((b) => coaches.some((c) => c.data.branch?.id === b.id));
+// The client's own per-branch trainer figure, always attributed.
+const trainerStats = branches
+  .map((b) => ({ branch: b, stat: b.data.stats.find((s) => /trainer/i.test(s.label)) }))
+  .filter((x) => x.stat);
+// Editorial grouping by role (order within each group follows coaches.json).
+const groups = [
+  { key: "lead", title: "Leadership", line: "Head coaches who set the training standard across every branch.", match: (r: string) => /head/i.test(r) },
+  { key: "physio", title: "Physiotherapy", line: "Assessment, rehabilitation and recovery support alongside training.", match: (r: string) => /physio/i.test(r) },
+  { key: "coach", title: "Coaching team", line: "Certified coaches on the floor every day, guiding technique and progress.", match: (r: string) => !/head|physio/i.test(r) },
+].map((g) => ({ ...g, people: coaches.filter((c) => g.match(c.data.role)) })).filter((g) => g.people.length > 0);
+// Leadership first, then coaching team, then physiotherapy
+const order = ["lead", "coach", "physio"];
+groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
+// Three real portraits for the closing panel: head coaches first, then the senior physio.
+const faces = [...coaches.filter((c) => /head/i.test(c.data.role)), ...coaches.filter((c) => /senior physio/i.test(c.data.role))]
+  .filter((c) => c.data.image).slice(0, 3);
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<BaseLayout
+  title={`Coaches | ${BRAND.name}`}
+  description={`Meet the ${BRAND.name} coaching team. Certified trainers across ${branches.map((b) => b.data.name).join(" and ")}, ${BRAND.region}.`}
+>
+  <!-- Header -->
+  <section class="v4-teamhero" aria-labelledby="coaches-title">
+    <div class="v4-container">
+      <Breadcrumb items={[{ name: "Home", href: "/" }, { name: "Coaches", href: "/coaches/" }]} />
+      <div class="v4-teamhero__grid">
+        <div>
+          <p class="v4-shead__eyebrow">The team</p>
+          <h1 class="v4-teamhero__title" id="coaches-title" data-reveal>The people behind<br />the <span class="v4-accent">standard.</span></h1>
+          <p class="v4-teamhero__lede" data-reveal>Every V4 Fitness branch is staffed by certified trainers, so the standard you train to is the same wherever you join.</p>
+        </div>
+        <dl class="v4-teamhero__facts" data-reveal>
+          {trainerStats.map(({ branch, stat }) => (
+            <div><dt>{stat!.label}<span> · {branch.data.name}</span></dt><dd><span data-count={stat!.value}>{formatStat(stat!.value)}</span><sup>{stat!.suffix}</sup></dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <div class="v4-teamlist">
+    <div class="v4-container">
+      {filterable.length > 1 && (
+        <div class="v4-filter" role="group" aria-label="Filter coaches by branch" data-filter="coaches">
+          <button type="button" aria-pressed="true" data-value="all">All branches</button>
+          {filterable.map((b) => <button type="button" aria-pressed="false" data-value={b.id}>{b.data.name}</button>)}
+        </div>
+      )}
+
+      {groups.length > 0 ? groups.map((g, i) => (
+        <section class="v4-teamgroup" aria-labelledby={`team-${g.key}`}>
+          <header class="v4-teamgroup__head">
+            <span class="v4-teamgroup__index">{pad(i + 1)}</span>
+            <h2 class="v4-teamgroup__title" id={`team-${g.key}`}>{g.title}</h2>
+            <p class="v4-teamgroup__line">{g.line}</p>
+            <span class="v4-teamgroup__count">{pad(g.people.length)} {g.people.length === 1 ? "person" : "people"}</span>
+          </header>
+          <div class="v4-coach-grid" id={i === 0 ? "coaches" : undefined} data-stagger>
+            {g.people.map((c, k) => <div data-branch={c.data.branch?.id ?? ""}><CoachCard coach={c} headingLevel="h3" eager={i === 0 && k < 2} /></div>)}
+          </div>
+        </section>
+      )) : (
+        <div class="v4-empty">
+          <h2 class="v4-h3">Coach profiles are on their way.</h2>
+          <p class="v4-body">Visit a branch to meet the team in person.</p>
+        </div>
+      )}
+
+      <aside class="v4-teamcta" data-reveal aria-labelledby="team-cta">
+        <div class="v4-teamcta__bg" aria-hidden="true">
+          <Image src={gym} alt="" widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" decoding="async" />
+        </div>
+        <div class="v4-teamcta__copy">
+          <p class="v4-shead__eyebrow">Start training</p>
+          <h2 class="v4-teamcta__title" id="team-cta">Train with<br />the <span class="v4-accent">team.</span></h2>
+          <p class="v4-teamcta__text">Tell us your goal and your nearest branch, and a coach will get back to you on WhatsApp.</p>
+          <div class="v4-teamcta__actions">
+            <Button href="/contact/" arrow>Enquire</Button>
+            <a class="v4-hero__secondary" href="/branches/"><span>Find your branch</span><Icon name="arrow" size={16} /></a>
+          </div>
+        </div>
+        {faces.length > 0 && (
+          <div class="v4-teamcta__faces" aria-hidden="true">
+            {faces.map((c, i) => (
+              <figure class="v4-teamcta__face" style={`--i:${i}`}>
+                <Image src={c.data.image!} alt="" widths={[240, 400]} sizes="200px" loading="lazy" decoding="async" />
+                <figcaption><span>{c.data.role}</span>{c.data.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter="coaches"]').forEach((group) => {
+    const items = document.querySelectorAll<HTMLElement>(".v4-teamgroup [data-branch]");
+    group.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest("button");
+      if (!btn) return;
+      group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const v = btn.dataset.value;
+      items.forEach((el) => (el.hidden = v !== "all" && el.dataset.branch !== v));
+    });
+  });
+</script>
