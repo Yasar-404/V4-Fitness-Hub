@@ -1,0 +1,19 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/Button.astro";
+import { BRAND } from "@/lib/brand";
+---
+<BaseLayout title={`Page not found | ${BRAND.name}`} noindex>
+  <section class="v4-hero" aria-labelledby="nf-title">
+    <div class="v4-hero__media v4-hero__media--pattern" aria-hidden="true"></div>
+    <div class="v4-hero__content v4-container">
+      <p class="v4-label" style="color: var(--v4-blue-300); margin-bottom: var(--space-5)">404</p>
+      <h1 class="v4-display" id="nf-title">Off the floor.</h1>
+      <p class="v4-lead v4-hero__sub">This page doesn't exist, or hasn't been built yet.</p>
+      <div class="v4-hero__ctas">
+        <Button href="/" arrow>Back to home</Button>
+        <Button variant="outline" href="/branches/">See all branches</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

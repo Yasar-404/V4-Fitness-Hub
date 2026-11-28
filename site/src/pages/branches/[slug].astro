@@ -1,0 +1,325 @@
+---
+/**
+ * Branch template. One template, three variants:
+ *   established (Kodungaiyur): proof first, "Est." watermark in hero
+ *   scale       (Madhavaram):  space first (gallery leads once photos exist)
+ *   launch      (Pattalam):    anticipation; no stats, no invented dates
+ * Every module renders only when its data exists, so all branches share the same
+ * sections, spacing and motion while keeping their own imagery, figures and contacts.
+ */
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Button from "@/components/Button.astro";
+import Icon, { type IconName } from "@/components/Icon.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import StatusBadge from "@/components/StatusBadge.astro";
+import BranchCard from "@/components/BranchCard.astro";
+import CoachCard from "@/components/CoachCard.astro";
+import TransformationCard from "@/components/TransformationCard.astro";
+import Gallery from "@/components/Gallery.astro";
+import { BRAND } from "@/lib/brand";
+import {
+  branchJsonLd, branchUrl, formatStat, getBranches, getPublishedCoaches, getVerifiedTransformations, isPreBooking, preBookUrl,
+  indexLabel, whatsappUrl, type Branch,
+} from "@/lib/branches";
+
+export const getStaticPaths = (async () => {
+  const branches = await getBranches();
+  return branches.map((branch) => ({ params: { slug: branch.id }, props: { branch, branches } }));
+}) satisfies GetStaticPaths;
+
+interface Props { branch: Branch; branches: Branch[] }
+const { branch, branches } = Astro.props;
+const d = branch.data;
+const soon = d.status !== "open";
+const pre = isPreBooking(branch);
+const preUrl = pre ? preBookUrl(branch) : null;
+const wa = whatsappUrl(branch);
+const primaryWa = preUrl ?? wa;
+const coaches = await getPublishedCoaches(branch.id);
+const transformations = await getVerifiedTransformations(branch.id);
+const related = branches.filter((b) => b.id !== branch.id);
+const hasDetails = Boolean(d.contact || d.address || d.hours);
+// Hero image: a supplied hero photo, else the real cover, else the branch's own card image.
+const heroImage = d.hero ?? d.cover ?? d.card?.src ?? null;
+const heroIsRepresentative = !d.hero && !d.cover && Boolean(d.card?.representative);
+const igHandle = d.contact?.instagram ? "@" + d.contact.instagram.replace(/\/$/, "").split("/").pop() : null;
+const physioWa = whatsappUrl(branch, `Hi V4 Fitness ${d.name}, I'd like to ask about physiotherapy support.`);
+const supportIcons: Record<string, IconName> = {
+  "Injury Recovery": "rx-injury", "Mobility Training": "rx-mobility", "Post-surgery Rehabilitation": "rx-surgery", "Sports Rehabilitation": "svc-sports",
+};
+
+// Section numbering follows what is actually rendered.
+let n = 0;
+const label = (text: string) => `${String(++n).padStart(2, "0")} — ${text}`;
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Branches", href: "/branches/" },
+  { name: d.name, href: branchUrl(branch) },
+];
+---
+<BaseLayout title={d.seo.title} description={d.seo.description} ogImage={heroImage ?? undefined} jsonLd={[branchJsonLd(Astro.site!, branch)]}>
+  <!-- Hero -->
+  <section class:list={["v4-hero v4-hero--branch", `v4-hero--${d.variant}`]} aria-labelledby="branch-title">
+    {heroImage ? (
+      <div class:list={["v4-hero__media v4-hero__media--branch", heroIsRepresentative && "is-representative"]}>
+        <Image src={heroImage} alt="" widths={[800, 1400, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
+      </div>
+    ) : (
+      <div class="v4-hero__media v4-hero__media--pattern" aria-hidden="true"></div>
+    )}
+    {d.established && <span class="v4-hero__est" aria-hidden="true">{d.established}</span>}
+    <div class="v4-hero__content v4-container">
+      <Breadcrumb items={crumbs} />
+      <div class="v4-hero__eyebrow">
+        <span class="v4-hero__index">Branch {indexLabel(branch)}</span>
+        <StatusBadge branch={branch} tone={soon ? "glass" : "plain"} />
+      </div>
+      <p class="v4-hero__kicker">{BRAND.name}</p>
+      <h1 class="v4-display v4-hero__name" id="branch-title" style={`--chars: ${d.name.length}`} data-reveal="lines"><span class="v4-line"><span>{d.name}</span></span></h1>
+      <p class="v4-lead v4-hero__sub" data-reveal>{d.positioning}</p>
+      <div class="v4-hero__ctas" data-reveal>
+        {soon ? (
+          <>
+            {pre && preUrl && d.contact ? (
+              <>
+                <Button href={preUrl} icon="whatsapp">Pre-book on WhatsApp</Button>
+                <Button variant="outline" href={`tel:${d.contact.tel}`} icon="phone">{d.contact.phone}</Button>
+              </>
+            ) : (
+              <>
+                <Button variant="secondary" href={BRAND.instagram[0].url} icon="instagram">Follow for launch news</Button>
+                <Button variant="outline" href="#nearby">Train at an open branch</Button>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {wa && <Button href={wa} icon="whatsapp">Enquire on WhatsApp</Button>}
+            {d.contact && <Button variant="outline" href={`tel:${d.contact.tel}`} icon="phone">{d.contact.phone}</Button>}
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {soon ? (
+    <section class="v4-bsec" aria-labelledby="launch-title">
+      <div class="v4-container v4-bsplit">
+        <div class="v4-bsplit__lead">
+          <p class="v4-shead__eyebrow">{label("The third branch")}</p>
+          <h2 class="v4-bsec__title" id="launch-title" data-reveal>{BRAND.name} is coming to <span class="v4-accent">{d.name}.</span></h2>
+        </div>
+        <div class="v4-bsplit__body">
+          <p class="v4-bsec__text" data-reveal>{d.summary}</p>
+          <p class="v4-bsec__note" data-reveal>
+            {d.openingDate
+              ? <>Opening {new Date(d.openingDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.</>
+              : <>The opening date will be announced soon. Follow {BRAND.instagram[0].handle} to hear first.</>}
+          </p>
+          {pre && d.contact && (
+            <div class="v4-prebook" data-reveal>
+              <p class="v4-prebook__badge"><span class="v4-launch__pulse"></span>Pre-booking open now</p>
+              <p class="v4-prebook__text">Reserve your membership before {d.name} opens. Call or message the {d.name} team.</p>
+              <div class="v4-prebook__acts">
+                {preUrl && <a href={preUrl} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} />WhatsApp</a>}
+                <a href={`tel:${d.contact.tel}`}><Icon name="phone" size={16} />{d.contact.phone}</a>
+                {d.contact.mapUrl && <a href={d.contact.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} />Directions</a>}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ) : (
+    <>
+      {d.variant === "scale" && d.gallery.length > 0 && (
+        <section class="v4-section" aria-labelledby="gallery-title">
+          <div class="v4-container v4-container--wide">
+            <SectionHead label={label("Gallery")} id="gallery-title">More space. Take a look.</SectionHead>
+            <Gallery id={`gallery-${branch.id}`} images={d.gallery} />
+          </div>
+        </section>
+      )}
+
+      <!-- Proof: the branch's own reported figures -->
+      {d.stats.length > 0 && (
+        <section class="v4-bsec v4-bproof" aria-labelledby="proof-title">
+          <div class="v4-container v4-bsplit">
+            <div class="v4-bsplit__lead">
+              <p class="v4-shead__eyebrow">{label("Proof")}</p>
+              <h2 class="v4-bsec__title" id="proof-title" data-reveal>
+                {d.variant === "established" ? <>Built on <span class="v4-accent">consistency.</span></> : <>Built for <span class="v4-accent">more.</span></>}
+              </h2>
+              <p class="v4-bsec__text" data-reveal>{d.summary}</p>
+            </div>
+            <div class="v4-bsplit__body">
+              <dl class="v4-bproof__stats" data-stagger>
+                {d.stats.map((s, i) => (
+                  <div data-reveal>
+                    <dt><span class="v4-bproof__i">{String(i + 1).padStart(2, "0")}</span>{s.label}</dt>
+                    <dd><span data-count={s.value}>{formatStat(s.value)}</span>{s.suffix && <sup>{s.suffix}</sup>}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- Support / physiotherapy: only what the branch data confirms -->
+      {d.physiotherapy && (
+        <section class="v4-bsec v4-bsec--alt v4-bsupport" aria-labelledby="physio-title">
+          <div class="v4-container v4-bsplit">
+            <div class="v4-bsplit__lead">
+              <p class="v4-shead__eyebrow">{label("Physiotherapy")}</p>
+              <h2 class="v4-bsec__title" id="physio-title" data-reveal>Train with <span class="v4-accent">support.</span></h2>
+              <p class="v4-bsec__text" data-reveal>
+                {d.support.length > 0
+                  ? <>{d.name} pairs training with dedicated physiotherapy and rehabilitation support, so recovery and progress happen under one roof.</>
+                  : <>A physiotherapist is available at {d.name}, so you can train with professional support alongside your coach.</>}
+              </p>
+            </div>
+            <div class="v4-bsplit__body">
+              <article class="v4-bsupport__panel" data-reveal>
+                {d.supportImage && (
+                  <div class="v4-bsupport__media" aria-hidden="true">
+                    <Image src={d.supportImage} alt="" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" decoding="async" />
+                  </div>
+                )}
+                <div class="v4-bsupport__body">
+                  <span class="v4-bsupport__icon" aria-hidden="true"><Icon name="physio" size={24} /></span>
+                  <h3 class="v4-bsupport__title">Physiotherapist available at {d.name}</h3>
+                  <p class="v4-bsupport__text">Ask the {d.name} team about physiotherapy support when you enquire.</p>
+                  {d.support.length > 0 && (
+                    <ul class="v4-bsupport__list">
+                      {d.support.map((s) => <li><Icon name={supportIcons[s] ?? "check"} size={20} />{s}</li>)}
+                    </ul>
+                  )}
+                  {physioWa && (
+                    <a class="v4-bsupport__link" href={physioWa} target="_blank" rel="noopener"><span>Ask about physiotherapy</span><Icon name="arrow" size={16} /></a>
+                  )}
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {d.facilities.length > 0 && (
+        <section class="v4-section" aria-labelledby="facilities-title">
+          <div class="v4-container">
+            <SectionHead label={label("Facilities")} id="facilities-title">On the floor at {d.name}.</SectionHead>
+            <dl class="v4-details" data-reveal>
+              {d.facilities.map((fac) => <div><dt>{fac.name}</dt><dd>{fac.description ?? ""}</dd></div>)}
+            </dl>
+          </div>
+        </section>
+      )}
+
+      {coaches.length > 0 ? (
+        <section class="v4-section" aria-labelledby="coaches-title">
+          <div class="v4-container">
+            <SectionHead label={label("Coaches")} id="coaches-title">The {d.name} team.</SectionHead>
+            <div class="v4-coach-grid" data-stagger>
+              {coaches.map((c) => <CoachCard coach={c} />)}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section class="v4-bstrip-wrap" aria-label="Coaches">
+          <div class="v4-container">
+            <a class="v4-bstrip" href="/coaches/" data-reveal>
+              <span class="v4-bstrip__label">Coaches</span>
+              <span class="v4-bstrip__title">Meet the V4 Fitness coaching team</span>
+              <span class="v4-bstrip__go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+            </a>
+          </div>
+        </section>
+      )}
+
+      {transformations.length > 0 && (
+        <section class="v4-section" aria-labelledby="tr-title">
+          <div class="v4-container">
+            <SectionHead label={label("Transformations")} id="tr-title">Real members. <span class="v4-accent">Real change.</span></SectionHead>
+            <div class="v4-tgrid v4-tgrid--all" data-stagger>
+              {transformations.map((t) => <TransformationCard story={t} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {d.variant !== "scale" && d.gallery.length > 0 && (
+        <section class="v4-section" aria-labelledby="gallery-title">
+          <div class="v4-container v4-container--wide">
+            <SectionHead label={label("Gallery")} id="gallery-title">{`Inside ${d.name}.`}</SectionHead>
+            <Gallery id={`gallery-${branch.id}`} images={d.gallery} />
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  <!-- Visit: the final invitation -->
+  {hasDetails && (
+    <section class="v4-bsec v4-bvisit" aria-labelledby="visit-title">
+      <div class="v4-container">
+        <div class="v4-bvisit__panel" data-reveal>
+          <div class="v4-bvisit__lead">
+            <p class="v4-shead__eyebrow">{label("Visit")}</p>
+            <h2 class="v4-bvisit__title" id="visit-title">
+              {pre ? <>Reserve your place<br />at <span class="v4-accent">{d.name}.</span></> : <>Come and see<br /><span class="v4-accent">{d.name}.</span></>}
+            </h2>
+            <p class="v4-bvisit__text">
+              {pre ? "Pre-booking is open now. Message the team and they will reply with membership details." : "Walk in, meet the team and see the floor. Message ahead and the team will be ready for you."}
+            </p>
+            {primaryWa && (
+              <div class="v4-bvisit__ctas">
+                <Button href={primaryWa} icon="whatsapp">{pre ? "Pre-book on WhatsApp" : "Enquire on WhatsApp"}</Button>
+              </div>
+            )}
+          </div>
+          <dl class="v4-bvisit__list">
+            {d.address && (
+              <div><dt>Address</dt><dd>{d.address.street}, {d.address.locality}, {d.address.city} {d.address.postalCode}</dd></div>
+            )}
+            {d.hours && (
+              <div><dt>Hours</dt><dd>{d.hours.map((h) => <span style="display:block">{h.days}: {h.opens}–{h.closes}</span>)}</dd></div>
+            )}
+            {d.contact && (
+              <>
+                <div><dt>Phone</dt><dd><a href={`tel:${d.contact.tel}`}><span>{d.contact.phone}</span><Icon name="phone" size={16} /></a></dd></div>
+                {d.contact.mapUrl && <div><dt>Directions</dt><dd><a href={d.contact.mapUrl} target="_blank" rel="noopener"><span>Open in Google Maps</span><Icon name="arrow" size={16} /></a></dd></div>}
+                {d.contact.instagram && igHandle && (
+                  <div><dt>Instagram</dt><dd><a href={d.contact.instagram} target="_blank" rel="noopener"><span>{igHandle}</span><Icon name="instagram" size={16} /></a></dd></div>
+                )}
+              </>
+            )}
+          </dl>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Related branches -->
+  <section class="v4-section" id="nearby" aria-labelledby="nearby-title">
+    <div class="v4-container">
+      <SectionHead label={label(soon ? "Train now" : "Other branches")} id="nearby-title">
+        {soon ? "Open today across North Chennai." : BRAND.promise}
+      </SectionHead>
+      <div class="v4-related" data-stagger>
+        {related.map((b) => <BranchCard branch={b} />)}
+      </div>
+    </div>
+  </section>
+
+  {(!soon || pre) && d.contact && (
+    <nav class="v4-actionbar" aria-label={`Contact ${d.name}`}>
+      <a href={`tel:${d.contact.tel}`}><Icon name="phone" size={16} />Call</a>
+      {primaryWa && <a href={primaryWa} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} />Chat</a>}
+      <a href={`/contact/?branch=${branch.id}`}>Enquire</a>
+    </nav>
+  )}
+</BaseLayout>

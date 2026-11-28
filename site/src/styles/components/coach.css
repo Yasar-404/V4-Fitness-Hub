@@ -1,0 +1,265 @@
+/* ===== Coach card =======================================================
+   A dark, softly rounded card with a fine gradient edge (lighter at the top,
+   like a lit bevel). Inside: an inset portrait in a 3:4 frame, studio-lit
+   (a soft backlight lifts the black backdrop behind each head), one shared
+   grade; a caption block below. Each photo is placed by --px / --fy / --z.
+   Hover: card lifts 4px, edge warms to blue, slow portrait zoom.
+   ======================================================================= */
+.v4-coach {
+  --r: 16px;
+  position: relative; isolation: isolate;
+  padding: 8px; border-radius: var(--r);
+  background: linear-gradient(180deg, #16181C 0%, #0D0E10 100%);
+  box-shadow: 0 24px 48px -32px rgb(0 0 0 / .9);
+  transition: transform 600ms var(--ease-out), box-shadow 600ms var(--ease-out);
+}
+/* gradient hairline edge */
+.v4-coach::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(165deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / .05) 35%, rgb(255 255 255 / .03) 70%, rgb(255 255 255 / .1) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity 500ms var(--ease-out);
+}
+/* the blue edge that fades in on hover */
+.v4-coach::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: 1px; opacity: 0;
+  background: linear-gradient(165deg, rgb(74 159 227 / .7) 0%, rgb(74 159 227 / .12) 45%, rgb(255 255 255 / .06) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity 500ms var(--ease-out);
+}
+/* Portrait */
+.v4-coach__frame {
+  --hz: 1;
+  position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 3 / 4; border-radius: calc(var(--r) - 6px); background: #050505;
+}
+.v4-coach__frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--px, 50%) 50%;
+  transform-origin: 50% calc(var(--fy, 35) * 1%);
+  transform: translateY(calc((36 - var(--fy, 35)) * 1%)) scale(calc(var(--z, 1) * var(--hz)));
+  filter: saturate(.84) contrast(1.08) brightness(.95);
+  transition: transform 1200ms var(--ease-out), filter 700ms var(--ease-out);
+}
+/* studio backlight: lifts the black backdrop behind the head */
+.v4-coach__frame::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(55% 40% at 50% 26%, rgb(120 150 190 / .16), rgb(120 150 190 / 0) 70%);
+  transition: opacity 600ms var(--ease-out);
+}
+/* grade: soft vignette + gentle settle into the caption */
+.v4-coach__frame::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 50% 30%, rgb(5 5 5 / 0) 55%, rgb(5 5 5 / .55) 100%),
+    linear-gradient(to top, rgb(13 14 16 / .85) 0%, rgb(13 14 16 / 0) 26%);
+}
+/* Caption */
+.v4-coach__info {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "role ig" "name ig" "certs certs";
+  align-items: center; column-gap: var(--space-3); row-gap: 6px;
+  padding: var(--space-4) 10px 8px;
+}
+.v4-coach__role {
+  grid-area: role; display: flex; align-items: center; gap: 8px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--color-text-muted);
+}
+.v4-coach.is-lead .v4-coach__role { color: var(--v4-blue-300); }
+.v4-coach__pip { width: 14px; height: 1px; background: currentColor; }
+.v4-coach__name {
+  grid-area: name; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.25rem, 1rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.05; color: var(--v4-white);
+}
+.v4-coach__certs { grid-area: certs; margin-top: 4px; font-size: 11.5px; color: var(--color-text-muted); }
+/* Instagram: always visible, beside the name block */
+.v4-coach__social {
+  grid-area: ig; position: relative;
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  color: rgb(255 255 255 / .85); background: rgb(255 255 255 / .04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);
+  transition: color 250ms, background-color 250ms, box-shadow 250ms, transform 400ms var(--ease-out);
+}
+.v4-coach__social::after { content: ""; position: absolute; inset: -4px; }
+/* larger tap area */
+.v4-coach__social .v4-icon { width: 19px; height: 19px; }
+.v4-coach__social:hover, .v4-coach__social:focus-visible { color: var(--v4-white); background: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.v4-coach__social:focus-visible { outline-offset: 3px; }
+@media (hover: hover) {
+  .v4-coach:hover { transform: translateY(-4px); box-shadow: 0 34px 60px -30px rgb(0 0 0 / .95); }
+  .v4-coach:hover::after { opacity: 1; }
+  .v4-coach:hover .v4-coach__frame { --hz: 1.04; }
+  .v4-coach:hover .v4-coach__frame img { filter: saturate(.9) contrast(1.08) brightness(1.02); }
+}
+.v4-coach:focus-within::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .v4-coach:hover { transform: none; }
+  .v4-coach:hover .v4-coach__frame { --hz: 1; }
+}
+@media (max-width: 639px) {
+  .v4-coach { --r: 14px; }
+  .v4-coach__frame { aspect-ratio: 4 / 5; }
+  .v4-coach__name { font-size: 1.375rem; }
+}
+
+/* ===== Coaches page ======================================================
+   Cinematic header with a frosted facts panel; team grouped editorially
+   (Leadership / Coaching team / Physiotherapy) with numbered heads.
+   ======================================================================= */
+.v4-teamhero {
+  position: relative; isolation: isolate; overflow: clip;
+  padding: calc(var(--nav-h) + clamp(2.5rem, 2rem + 3vw, 4.5rem)) 0 clamp(3rem, 2rem + 3vw, 5rem);
+  background: radial-gradient(55% 70% at 85% 10%, rgb(26 112 172 / .16), rgb(26 112 172 / 0) 70%), var(--color-bg);
+}
+.v4-teamhero::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(calc(90deg + var(--v4-skew)), transparent 0 46px, rgb(255 255 255 / .03) 46px 47px);
+  -webkit-mask: radial-gradient(60% 90% at 100% 0%, #000, transparent 70%); mask: radial-gradient(60% 90% at 100% 0%, #000, transparent 70%);
+}
+.v4-teamhero__grid { display: grid; gap: clamp(2rem, 1.5rem + 2vw, 3rem); margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); align-items: end; }
+@media (min-width: 1024px) { .v4-teamhero__grid { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); gap: var(--grid-gap); } }
+.v4-teamhero__title {
+  font-family: var(--font-display); font-weight: 600; text-transform: uppercase; color: var(--v4-white);
+  font-size: clamp(2.75rem, 1.5rem + 5vw, 6.25rem); line-height: .9; letter-spacing: -.04em;
+}
+.v4-teamhero__lede { margin-top: var(--space-6); max-width: 46ch; font-size: var(--text-body-lg, 1.0625rem); line-height: 1.6; color: var(--color-text-secondary); }
+.v4-teamhero__facts {
+  position: relative; margin: 0; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(170deg, rgb(255 255 255 / .05), rgb(255 255 255 / .015));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.v4-teamhero__facts::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .2), rgb(255 255 255 / .05) 45%, rgb(74 159 227 / .4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.v4-teamhero__facts div { display: flex; flex-direction: column-reverse; gap: 6px; padding: clamp(1rem, .8rem + .6vw, 1.375rem) clamp(1.25rem, 1rem + .8vw, 1.75rem); }
+.v4-teamhero__facts div + div { border-top: 1px solid rgb(255 255 255 / .08); }
+.v4-teamhero__facts dt { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); }
+.v4-teamhero__facts dt span { color: var(--v4-blue-300); }
+.v4-teamhero__facts dd { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); line-height: 1; letter-spacing: -.035em; color: var(--v4-white); }
+.v4-teamhero__facts sup { font-size: .5em; color: var(--v4-blue-300); top: -.6em; margin-left: 2px; }
+.v4-teamlist { padding-bottom: clamp(4rem, 3rem + 3vw, 6.5rem); }
+.v4-teamgroup + .v4-teamgroup { margin-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+.v4-teamgroup__head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-5); row-gap: 6px;
+  padding-top: var(--space-5); margin-bottom: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); position: relative;
+  border-top: 1px solid rgb(255 255 255 / .1);
+}
+.v4-teamgroup__head::before { content: ""; position: absolute; left: 0; top: -1px; width: 56px; height: 1px; background: var(--v4-blue-300); }
+.v4-teamgroup__index { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--v4-blue-300); letter-spacing: .06em; }
+.v4-teamgroup__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); letter-spacing: -.03em; line-height: 1; color: var(--v4-white); }
+.v4-teamgroup__count { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); white-space: nowrap; }
+.v4-teamgroup__line { grid-column: 2 / -1; grid-row: 2; max-width: 52ch; font-size: var(--text-small); color: var(--color-text-secondary); }
+@media (min-width: 1024px) {
+  .v4-teamgroup__line { grid-column: 3; grid-row: 1; align-self: end; }
+}
+.v4-teamlist .v4-tcta { margin-top: clamp(4rem, 3rem + 4vw, 7rem); }
+.v4-teamlist .v4-tcta__actions { display: flex; }
+@media (max-width: 639px) { .v4-teamlist .v4-tcta__actions .v4-btn { width: 100%; } .v4-teamlist .v4-tcta__actions { display: block; } }
+/* group titles never break inside a word */
+.v4-teamgroup__title { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+/* desktop: sticky group intro on the left, people in three columns on the right */
+@media (min-width: 1024px) {
+  .v4-teamgroup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--grid-gap); align-items: start; }
+  .v4-teamgroup__head {
+    position: sticky; top: calc(var(--nav-h-compact, 4.5rem) + 2rem);
+    display: grid; grid-template-columns: 1fr; row-gap: var(--space-3); margin-bottom: 0; padding-top: var(--space-5);
+  }
+  .v4-teamgroup__title { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.5rem); }
+  .v4-teamgroup__line, .v4-teamgroup__count { grid-column: 1; grid-row: auto; }
+  .v4-teamgroup__count { margin-top: var(--space-3); }
+  .v4-teamgroup .v4-coach-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ===== Coaches page: "Train with the team" panel ==========================
+   Lit V4 gym photo with a blue grade; copy left, a fanned trio of real coach
+   portraits right; WhatsApp shortcuts beside the main action.
+   ======================================================================= */
+.v4-teamcta {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; gap: clamp(2rem, 1.5rem + 2vw, 3rem); align-items: center;
+  margin-top: clamp(4rem, 3rem + 4vw, 7rem); padding: clamp(2rem, 1.25rem + 3vw, 4.5rem);
+  border-radius: 24px; background: #08090B; box-shadow: 0 60px 120px -60px rgb(0 0 0 / 1);
+}
+@media (min-width: 1024px) { .v4-teamcta { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 30rem; } }
+.v4-teamcta::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(150deg, rgb(255 255 255 / .22), rgb(255 255 255 / .04) 40%, rgb(74 159 227 / .15) 70%, rgb(74 159 227 / .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.v4-teamcta__bg { position: absolute; inset: 0; z-index: -1; }
+.v4-teamcta__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; filter: saturate(.7) contrast(1.1) brightness(.62); }
+.v4-teamcta__bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 9 11 / .96) 0%, rgb(8 9 11 / .8) 38%, rgb(8 9 11 / .35) 70%, rgb(8 9 11 / .55) 100%),
+    linear-gradient(0deg, rgb(8 9 11 / .85) 0%, rgb(8 9 11 / 0) 45%),
+    radial-gradient(55% 70% at 80% 60%, rgb(26 112 172 / .35), rgb(26 112 172 / 0) 70%),
+    repeating-linear-gradient(calc(90deg + var(--v4-skew)), transparent 0 46px, rgb(255 255 255 / .03) 46px 47px);
+}
+.v4-teamcta__title {
+  margin-top: var(--space-5); font-family: var(--font-display); font-weight: 600; text-transform: uppercase; color: var(--v4-white);
+  font-size: clamp(2.75rem, 1.5rem + 4.5vw, 5.5rem); line-height: .9; letter-spacing: -.04em;
+}
+.v4-teamcta__text { margin-top: var(--space-6); max-width: 40ch; font-size: var(--text-body-lg, 1.0625rem); line-height: 1.6; color: rgb(255 255 255 / .74); }
+.v4-teamcta__actions { display: flex; flex-wrap: wrap; align-items: center; margin-top: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem); }
+/* fanned portraits */
+.v4-teamcta__faces { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 22rem; }
+.v4-teamcta__face {
+  --w: clamp(9rem, 6rem + 6vw, 13rem);
+  position: relative; width: var(--w); aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden;
+  background: #050505; box-shadow: 0 30px 60px -25px rgb(0 0 0 / .95), 0 0 0 1px rgb(255 255 255 / .12);
+  transform: rotate(calc((var(--i) - 1) * 6deg)) translateY(calc(var(--i) == 1 ? -1.5rem : 0rem));
+  transition: transform 700ms var(--ease-out);
+}
+.v4-teamcta__face:nth-child(1) { transform: rotate(-7deg) translateY(.75rem); z-index: 1; }
+.v4-teamcta__face:nth-child(2) { transform: translateY(-1.25rem); z-index: 2; box-shadow: 0 40px 70px -25px rgb(0 0 0 / 1), 0 0 0 1px rgb(74 159 227 / .45); }
+.v4-teamcta__face:nth-child(3) { transform: rotate(7deg) translateY(.75rem); z-index: 1; }
+.v4-teamcta:hover .v4-teamcta__face:nth-child(1) { transform: rotate(-9deg) translate(-.5rem, .5rem); }
+.v4-teamcta:hover .v4-teamcta__face:nth-child(3) { transform: rotate(9deg) translate(.5rem, .5rem); }
+@media (prefers-reduced-motion: reduce) { .v4-teamcta:hover .v4-teamcta__face { transition: none; } }
+.v4-teamcta__face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: saturate(.88) contrast(1.06); }
+.v4-teamcta__face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 9 11 / .9) 0%, rgb(8 9 11 / 0) 42%); }
+.v4-teamcta__face figcaption {
+  position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 3px;
+  font-family: var(--font-display); font-size: .9375rem; font-weight: 500; color: var(--v4-white); line-height: 1.15;
+}
+.v4-teamcta__face figcaption span { font-family: var(--font-body); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--v4-blue-300); }
+@media (max-width: 1023px) { .v4-teamcta__faces { min-height: 0; padding-top: var(--space-4); } }
+@media (max-width: 639px) {
+  .v4-teamcta { border-radius: 18px; }
+  .v4-teamcta__face figcaption { font-size: .8125rem; left: 8px; bottom: 8px; }
+  .v4-teamcta__face figcaption span { font-size: 8px; }
+  .v4-teamcta__actions .v4-btn { width: 100%; }
+}
+/* team panel: keep every caption clear of the overlapping centre card */
+.v4-teamcta__face { margin: 0 calc(var(--w) * -.1); }
+.v4-teamcta__face:nth-child(3) figcaption { text-align: right; justify-items: end; }
+.v4-teamcta__actions { gap: var(--space-4) var(--space-8); }
+@media (max-width: 639px) { .v4-teamcta__face { --w: 6.75rem; margin: 0 -.5rem; } .v4-teamcta__face figcaption span { display: none; } }
+.v4-teamcta__face:nth-child(3) figcaption span { max-width: 6.5rem; line-height: 1.35; }
+
+/* ===== Home coaches: premium layer ========================================
+   Soft blue light + V4 diagonal texture behind the section, role chips in
+   the intro, and a "rest of the team" ribbon of real portraits below.
+   ======================================================================= */
+.v4-homecoach { position: relative; isolation: isolate; overflow: clip; }
+.v4-homecoach::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0;
+  background:
+    radial-gradient(45% 55% at 0% 30%, rgb(26 112 172 / .14), rgb(26 112 172 / 0) 70%),
+    radial-gradient(40% 50% at 100% 100%, rgb(26 112 172 / .1), rgb(26 112 172 / 0) 70%);
+}
+.v4-homecoach::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0;
+  background: repeating-linear-gradient(calc(90deg + var(--v4-skew)), transparent 0 46px, rgb(255 255 255 / .025) 46px 47px);
+  -webkit-mask: radial-gradient(55% 70% at 100% 0%, #000, transparent 70%); mask: radial-gradient(55% 70% at 100% 0%, #000, transparent 70%);
+}
+.v4-homecoach__chips { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.v4-homecoach__chips li {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); background: rgb(255 255 255 / .03);
+}
+.v4-homecoach__chips li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--v4-blue-300); }

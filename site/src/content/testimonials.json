@@ -1,0 +1,8 @@
+[
+  { "id": "arun-kumar", "order": 1, "placeholder": false, "verified": false, "rating": 5, "name": "Arun Kumar", "branch": "kodungaiyur", "quote": "The atmosphere here keeps me consistent. The coaches are supportive, the workouts are challenging, and I genuinely look forward to training." },
+  { "id": "vignesh-s", "order": 2, "placeholder": false, "verified": false, "rating": 4.5, "name": "Vignesh S", "branch": "madhavaram", "quote": "I joined to improve my fitness and ended up building a much better routine. The trainers guide you properly and make every session count." },
+  { "id": "priya-r", "order": 3, "placeholder": false, "verified": false, "rating": 5, "name": "Priya R", "branch": "kodungaiyur", "quote": "What I appreciate most is the attention from the coaches. They help with technique, motivate you and make training feel approachable." },
+  { "id": "mohammed-asif", "order": 4, "placeholder": false, "verified": false, "rating": 4.5, "name": "Mohammed Asif", "branch": "madhavaram", "quote": "Good equipment, a motivating environment and coaches who care about your progress. V4 has become an important part of my daily routine." },
+  { "id": "karthik-m", "order": 5, "placeholder": false, "verified": false, "rating": 4, "name": "Karthik M", "branch": "kodungaiyur", "quote": "The workouts are well planned and the trainers make sure you don't just exercise, but understand what you're doing. A great place to stay committed." },
+  { "id": "divya-s", "order": 6, "placeholder": false, "verified": false, "rating": 5, "name": "Divya S", "branch": "madhavaram", "quote": "From the welcoming environment to the quality of training, the experience has been excellent. I feel more motivated every time I come here." }
+]

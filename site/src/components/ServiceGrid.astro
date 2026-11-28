@@ -1,0 +1,28 @@
+---
+/**
+ * Editorial services index: a hairline lattice (no boxed cards). Each cell has the same
+ * structure: icon + number on one line, then title and description.
+ * The cell's content fades in (not the cell itself), so the hairline backdrop never shows through.
+ */
+import Icon from "./Icon.astro";
+import type { Service } from "@/lib/services";
+
+interface Props { services: Service[] }
+const { services } = Astro.props;
+---
+<ol class="v4-services">
+  {services.map((s, i) => (
+    <li class="v4-service">
+      <div class="v4-service__inner" data-reveal style={`--i: ${i % 3}`}>
+        <div class="v4-service__head">
+          <span class="v4-service__icon"><Icon name={s.icon} size={24} /></span>
+          <span class="v4-service__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        </div>
+        <div class="v4-service__text">
+          <h3 class="v4-service__title">{s.title}</h3>
+          <p class="v4-service__desc">{s.description}</p>
+        </div>
+      </div>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,129 @@
+---
+/**
+ * Transformations. Leads with each branch's own transformation figure (client-reported),
+ * then verified + consented stories, filterable by result. Until any story is verified,
+ * an honest empty state.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import TransformationCard from "@/components/TransformationCard.astro";
+import TransformationFeature from "@/components/TransformationFeature.astro";
+import TransformationCta from "@/components/TransformationCta.astro";
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { BRAND } from "@/lib/brand";
+import { formatStat, getBranches, getVerifiedTransformations, isOpen } from "@/lib/branches";
+
+const stories = await getVerifiedTransformations();
+const featured = stories.find((t) => t.data.featured) ?? stories[0];
+const rest = stories.filter((t) => t !== featured);
+const counts = (await getBranches())
+  .filter(isOpen)
+  .map((b) => ({ branch: b, stat: b.data.stats.find((s) => /transformation/i.test(s.label)) }))
+  .filter((x) => x.stat);
+// Filter chips from the categories actually present (largest first).
+const cats = [...rest.reduce((m, t) => m.set(t.data.category, (m.get(t.data.category) ?? 0) + 1), new Map<string, number>())]
+  .sort((x, y) => y[1] - x[1]);
+const slug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<BaseLayout
+  title={`Transformations | ${BRAND.name}`}
+  description={`Real member transformations at ${BRAND.name}, ${BRAND.region}: before and after results from members across our branches.`}
+>
+  <!-- Header -->
+  <section class="v4-teamhero" aria-labelledby="tr-title">
+    <div class="v4-container">
+      <Breadcrumb items={[{ name: "Home", href: "/" }, { name: "Transformations", href: "/transformations/" }]} />
+      <div class="v4-teamhero__grid">
+        <div>
+          <p class="v4-shead__eyebrow">Proof</p>
+          <h1 class="v4-teamhero__title" id="tr-title" data-reveal>Real members.<br />Real <span class="v4-accent">change.</span></h1>
+          <p class="v4-teamhero__lede" data-reveal>
+            Real results from members training at V4 Fitness across North Chennai.
+          </p>
+        </div>
+        {counts.length > 0 && (
+          <dl class="v4-teamhero__facts" data-reveal>
+            {counts.map(({ branch, stat }) => (
+              <div>
+                <dt>{stat!.label}<span> · {branch.data.name}</span></dt>
+                <dd><span data-count={stat!.value}>{formatStat(stat!.value)}</span><sup>{stat!.suffix}</sup></dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="v4-section--stories v4-trpage" aria-labelledby="stories-title">
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">Member stories</p>
+          <h2 class="v4-h2" id="stories-title" data-reveal>Every story<br />here is <span class="v4-accent">real.</span></h2>
+        </div>
+        <div class="v4-shead__aside" data-reveal>
+          <p>Before and after, in the member's own photographs. Drag the featured story to compare, then browse every result below.</p>
+        </div>
+      </header>
+
+      {featured ? (
+        <>
+          <TransformationFeature story={featured} />
+          {rest.length > 0 && (
+            <div class="v4-stories__more" data-trfilter>
+              <div class="v4-trfilter">
+                <p class="v4-shead__eyebrow">All stories</p>
+                {cats.length > 1 && (
+                  <div class="v4-chips" role="group" aria-label="Filter stories by result">
+                    <button type="button" aria-pressed="true" data-value="all">All<span>{pad(rest.length)}</span></button>
+                    {cats.map(([c, n]) => (
+                      <button type="button" aria-pressed="false" data-value={slug(c)}>{c}<span>{pad(n)}</span></button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div class="v4-tgrid v4-tgrid--all" data-stagger>
+                {rest.map((t) => (
+                  <div class="v4-trfilter__item" data-cat={slug(t.data.category)}><TransformationCard story={t} link={false} /></div>
+                ))}
+              </div>
+              <p class="v4-visually-hidden" role="status" aria-live="polite" data-trstatus></p>
+            </div>
+          )}
+          <TransformationCta />
+        </>
+      ) : (
+        <div class="v4-empty" data-reveal>
+          <Icon name="check" size={24} class="v4-accent" />
+          <h3 class="v4-h3">We only publish stories that are verified and shared with the member's consent.</h3>
+          <p class="v4-body">The first stories will appear here soon, each attributed to its branch. Yours could be one of them.</p>
+          <div><Button href="/contact/" arrow>Start yours</Button></div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-trfilter]").forEach((root) => {
+    const chips = root.querySelector<HTMLElement>(".v4-chips");
+    const items = [...root.querySelectorAll<HTMLElement>(".v4-trfilter__item")];
+    const status = root.querySelector<HTMLElement>("[data-trstatus]");
+    chips?.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest("button");
+      if (!btn) return;
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const v = btn.dataset.value;
+      let shown = 0;
+      items.forEach((el) => {
+        const on = v === "all" || el.dataset.cat === v;
+        el.hidden = !on;
+        if (on) { shown++; el.querySelector("[data-reveal]")?.classList.add("is-in"); }
+      });
+      if (status) status.textContent = `Showing ${shown} ${shown === 1 ? "story" : "stories"}`;
+    });
+  });
+</script>

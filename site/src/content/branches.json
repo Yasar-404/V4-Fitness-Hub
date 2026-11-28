@@ -1,0 +1,137 @@
+[
+  {
+    "id": "kodungaiyur",
+    "order": 1,
+    "name": "Kodungaiyur",
+    "status": "open",
+    "variant": "established",
+    "card": {
+      "src": "../assets/branches/representative-kodungaiyur.webp",
+      "representative": true
+    },
+    "established": 2020,
+    "positioning": "Built on consistency. Proven through transformation.",
+    "summary": "The original V4 Fitness branch, opened in 2020, and the community the brand was built on.",
+    "stats": [
+      {
+        "value": 1000,
+        "suffix": "+",
+        "label": "Clients"
+      },
+      {
+        "value": 200,
+        "suffix": "+",
+        "label": "Transformations"
+      },
+      {
+        "value": 10,
+        "suffix": "+",
+        "label": "Certified trainers"
+      }
+    ],
+    "physiotherapy": true,
+    "contact": {
+      "phone": "+91 90802 31838",
+      "tel": "+919080231838",
+      "whatsapp": "919080231838",
+      "instagram": "https://www.instagram.com/v4fitnesshub/",
+      "mapUrl": "https://maps.app.goo.gl/Yrdk6peVf3sooDN37"
+    },
+    "address": null,
+    "hours": null,
+    "geo": null,
+    "openingDate": null,
+    "seo": {
+      "title": "V4 Fitness Kodungaiyur — Premium Gym in Kodungaiyur, Chennai",
+      "description": "V4 Fitness Kodungaiyur: established in 2020, 1,000+ clients, 200+ transformations, certified trainers and physiotherapy support in North Chennai."
+    },
+    "hero": "../assets/branches/kodungaiyur-hero.webp"
+  },
+  {
+    "id": "madhavaram",
+    "order": 2,
+    "name": "Madhavaram",
+    "status": "open",
+    "variant": "scale",
+    "card": {
+      "src": "../assets/branches/representative-madhavaram.webp",
+      "representative": true
+    },
+    "established": 2025,
+    "positioning": "More space. More strength. More possibilities.",
+    "summary": "The second V4 Fitness branch, opened in 2025: a larger floor built for premium training.",
+    "stats": [
+      {
+        "value": 600,
+        "suffix": "+",
+        "label": "Clients"
+      },
+      {
+        "value": 100,
+        "suffix": "+",
+        "label": "Transformations"
+      },
+      {
+        "value": 10,
+        "suffix": "+",
+        "label": "Certified trainers"
+      }
+    ],
+    "physiotherapy": true,
+    "contact": {
+      "phone": "+91 78451 00604",
+      "tel": "+917845100604",
+      "whatsapp": "917845100604",
+      "instagram": "https://www.instagram.com/v4fitness_rehab/",
+      "mapUrl": "https://maps.app.goo.gl/WMPCdHyin6iFC2SaA"
+    },
+    "address": null,
+    "hours": null,
+    "geo": null,
+    "openingDate": null,
+    "seo": {
+      "title": "V4 Fitness Madhavaram — Premium Gym in Madhavaram, Chennai",
+      "description": "V4 Fitness Madhavaram: opened in 2025, 600+ clients, 100+ transformations, certified trainers and physiotherapy support."
+    },
+    "support": [
+      "Injury Recovery",
+      "Mobility Training",
+      "Post-surgery Rehabilitation",
+      "Sports Rehabilitation"
+    ],
+    "supportImage": "../assets/features/rehab-room.webp",
+    "hero": "../assets/branches/madhavaram-hero.webp"
+  },
+  {
+    "id": "pattalam",
+    "order": 3,
+    "name": "Pattalam",
+    "status": "pre-booking",
+    "variant": "launch",
+    "card": {
+      "src": "../assets/branches/representative-pattalam.webp",
+      "representative": true
+    },
+    "established": null,
+    "positioning": "The next evolution of fitness in North Chennai.",
+    "summary": "The third V4 Fitness branch, bringing the V4 standard to Pattalam.",
+    "stats": [],
+    "physiotherapy": null,
+    "contact": {
+      "phone": "+91 99405 37043",
+      "tel": "+919940537043",
+      "whatsapp": "919940537043",
+      "instagram": "https://www.instagram.com/v4fitnessandrehab_elite/",
+      "mapUrl": "https://maps.app.goo.gl/gUDEpaji7LPGrVSr5"
+    },
+    "address": null,
+    "hours": null,
+    "geo": null,
+    "openingDate": null,
+    "seo": {
+      "title": "V4 Fitness Pattalam — Pre-booking Open | Premium Gym, Chennai",
+      "description": "V4 Fitness is opening its third branch in Pattalam, North Chennai. Pre-booking is open now: call or WhatsApp +91 99405 37043."
+    },
+    "hero": "../assets/branches/pattalam-hero.webp"
+  }
+]

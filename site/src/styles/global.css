@@ -1,0 +1,29 @@
+/* Self-hosted variable fonts. unicode-range means only the Latin files download. */
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/space-grotesk";
+
+@import "./tokens.css";
+@import "./base.css";
+
+/* Components, in cascade order: shared UI first, then sections, then page-level styles. */
+@import "./components/ui.css";
+@import "./components/nav.css";
+@import "./components/hero.css";
+@import "./components/branch-card.css";
+@import "./components/services.css";
+@import "./components/coach.css";
+@import "./components/transformation.css";
+@import "./components/testimonials.css";
+@import "./components/faq.css";
+@import "./components/launch.css";
+@import "./components/footer.css";
+@import "./components/about.css";
+@import "./components/contact.css";
+@import "./components/tools.css";
+@import "./components/branches.css";
+
+/* Cross-document page transitions (zero JS). Disabled automatically under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+}

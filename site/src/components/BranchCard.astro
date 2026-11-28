@@ -1,0 +1,62 @@
+---
+/**
+ * Editorial branch card: a full-bleed photograph with the branch's identity set over it.
+ * Image priority: real `cover` photo → `card` image (may be representative) → dark panel.
+ * Every card has the same structure, ratio and alignment; the name is sized from the
+ * card's own width (container units) so it never wraps.
+ */
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import { branchUrl, formatStat, indexLabel, statusLabel, type Branch } from "@/lib/branches";
+
+interface Props {
+  branch: Branch;
+  /** Heading level inside the surrounding section. */
+  headingLevel?: "h2" | "h3";
+}
+const { branch, headingLevel = "h3" } = Astro.props;
+const d = branch.data;
+const soon = d.status !== "open";
+const pre = d.status === "pre-booking";
+const image = d.cover ?? d.card?.src ?? null;
+const Heading = headingLevel;
+// Longest word drives the name size, so no word is ever split or clipped.
+// Up to two headline figures, exactly as reported in branches.json.
+const figures = d.stats.slice(0, 2);
+const opens = d.openingDate
+  ? new Date(d.openingDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+  : "To be announced";
+const longestWord = Math.max(...d.name.split(/\s+/).map((w) => w.length));
+---
+<a class:list={["v4-bcard", soon && "is-soon"]} href={branchUrl(branch)} style={`--name-chars: ${longestWord}`} data-reveal>
+  <div class="v4-bcard__media" aria-hidden="true">
+    {image && (
+      <Image src={image} alt="" widths={[420, 640, 900]}
+        sizes="(min-width: 1024px) 30vw, (min-width: 768px) 33vw, 92vw" loading="lazy" decoding="async" />
+    )}
+  </div>
+
+  <div class="v4-bcard__top">
+    <span class="v4-bcard__index">{indexLabel(branch)}</span>
+    <span class:list={["v4-bcard__status", pre && "is-prebook"]}>
+      <span class:list={["v4-dot", pre ? "v4-dot--prebook" : soon ? "v4-dot--soon" : "v4-dot--open"]}></span>
+      {soon ? statusLabel(branch) : `Open · ${statusLabel(branch)}`}
+    </span>
+  </div>
+
+  <div class="v4-bcard__body">
+    <Heading class="v4-bcard__name">{d.name}</Heading>
+    <p class="v4-bcard__line">{d.positioning}</p>
+    <dl class="v4-bcard__figures">
+      {soon ? (
+        <div><dt>Opening</dt><dd>{opens}</dd></div>
+      ) : figures.map((s) => (
+        <div><dt>{s.label}</dt><dd>{formatStat(s.value)}<span>{s.suffix}</span></dd></div>
+      ))}
+    </dl>
+    <span class="v4-bcard__action">
+      <span>{pre ? "Pre-book now" : soon ? "Get launch updates" : "Explore club"}</span>
+      <Icon name="arrow" size={20} />
+    </span>
+  </div>
+</a>

@@ -1,0 +1,158 @@
+---
+/**
+ * Enquiry. Keeps the current site's behaviour: no data is stored; the form opens
+ * WhatsApp pre-filled to the selected branch's number. Branches without a contact
+ * (coming soon) are shown but cannot be selected.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import { BRAND } from "@/lib/brand";
+import { branchUrl, getBranches, whatsappUrl } from "@/lib/branches";
+
+const branches = await getBranches();
+const routes = Object.fromEntries(
+  branches.filter((b) => b.data.contact).map((b) => [b.id, { name: b.data.name, wa: b.data.contact!.whatsapp }]),
+);
+const firstOpen = branches.find((b) => b.data.contact)?.id;
+const goals = ["Fat loss", "Muscle building", "Strength", "General fitness", "Physiotherapy support"];
+const steps = [
+  { t: "Choose your branch", d: "Pick the club nearest you." },
+  { t: "Share your goal", d: "Name, mobile and what you want to work on." },
+  { t: "Continue on WhatsApp", d: "The branch team replies with membership details." },
+];
+---
+<BaseLayout title={`Enquire | ${BRAND.name}`} description={`Enquire about membership at ${BRAND.name}. Choose your branch and continue on WhatsApp.`}>
+  <section class="v4-teamhero v4-enq" aria-labelledby="enq-title">
+    <div class="v4-container">
+      <Breadcrumb items={[{ name: "Home", href: "/" }, { name: "Enquire", href: "/contact/" }]} />
+      <div class="v4-enq__grid">
+        <div class="v4-enq__intro">
+          <p class="v4-shead__eyebrow">Enquire</p>
+          <h1 class="v4-teamhero__title" id="enq-title" data-reveal>Start at the<br />branch nearest <span class="v4-accent">you.</span></h1>
+          <p class="v4-teamhero__lede" data-reveal>Tell us your goal. The branch team replies on WhatsApp.</p>
+        </div>
+
+        <div class="v4-enq__more">
+          <ol class="v4-enq__steps" data-reveal>
+            {steps.map((s, i) => (
+              <li><span class="v4-enq__num">{String(i + 1).padStart(2, "0")}</span><b>{s.t}</b><span>{s.d}</span></li>
+            ))}
+          </ol>
+
+          <div class="v4-enq__lines">
+            <p class="v4-foot__head">Prefer to talk directly?</p>
+            {branches.map((b) => (
+              <div class:list={["v4-enq__branch", b.data.status !== "open" && "is-soon"]} data-reveal>
+                <div class="v4-enq__bhead">
+                  <a class="v4-foot__bname" href={branchUrl(b)}><span class:list={["v4-foot__dot", b.data.status !== "open" && "is-soon"]} aria-hidden="true"></span>{b.data.name}{b.data.status === "pre-booking" && <span class="v4-enq__pre">Pre-booking open</span>}</a>
+                  {b.data.contact
+                    ? <a class="v4-enq__tel" href={`tel:${b.data.contact.tel}`}>{b.data.contact.phone}</a>
+                    : <span class="v4-enq__soon">Coming soon</span>}
+                </div>
+                {b.data.contact && (
+                  <div class="v4-enq__acts">
+                    <a href={whatsappUrl(b)!} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} />WhatsApp</a>
+                    {b.data.contact.mapUrl && <a href={b.data.contact.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} />Directions</a>}
+                    {b.data.contact.instagram && <a href={b.data.contact.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={16} />Instagram</a>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="v4-enq__panel" data-reveal>
+          <div class="v4-enq__phead">
+            <p><b>Enquiry form</b><span>Takes under a minute</span></p>
+            <span class="v4-enq__badge"><Icon name="whatsapp" size={16} />Replies on WhatsApp</span>
+          </div>
+          <form class="v4-form" id="enquiry" novalidate data-routes={JSON.stringify(routes)}>
+            <fieldset class="v4-field" style="border:0;padding:0">
+              <legend class="v4-field__label" style="margin-bottom: var(--space-2)">Branch</legend>
+              <div class="v4-segmented">
+                {branches.map((b) => (
+                  <label>
+                    <input type="radio" name="branch" value={b.id} checked={b.id === firstOpen} disabled={!b.data.contact} />
+                    <span>{b.data.name}{!b.data.contact ? <small>Soon</small> : b.data.status === "pre-booking" && <small>Pre-book</small>}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div class="v4-form__row">
+              <div class="v4-field">
+                <label class="v4-field__label" for="e-name">Name</label>
+                <input class="v4-input" id="e-name" name="name" autocomplete="name" required aria-describedby="e-name-err" />
+                <p class="v4-field__error" id="e-name-err"><Icon name="alert" size={16} />Please enter your name.</p>
+              </div>
+              <div class="v4-field">
+                <label class="v4-field__label" for="e-mob">Mobile</label>
+                <div class="v4-input-group">
+                  <span class="v4-input-group__prefix">+91</span>
+                  <input class="v4-input" id="e-mob" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" required aria-describedby="e-mob-err" />
+                </div>
+                <p class="v4-field__error" id="e-mob-err"><Icon name="alert" size={16} />Enter a 10-digit mobile number.</p>
+              </div>
+            </div>
+            <div class="v4-field">
+              <label class="v4-field__label" for="e-goal">Goal <span class="opt">(optional)</span></label>
+              <select class="v4-select" id="e-goal" name="goal">
+                <option value="">Select a goal</option>
+                {goals.map((g) => <option>{g}</option>)}
+              </select>
+            </div>
+            <div class="v4-field">
+              <label class="v4-field__label" for="e-msg">Message <span class="opt">(optional)</span></label>
+              <textarea class="v4-textarea" id="e-msg" name="message"></textarea>
+              <p class="v4-field__help">Preferred time to visit, injuries we should know about, anything else.</p>
+            </div>
+            <Button type="submit" block arrow>Continue on WhatsApp</Button>
+            <p class="v4-enq__privacy"><Icon name="check" size={16} />Opens WhatsApp with your message. Nothing is stored on this website.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById("enquiry") as HTMLFormElement | null;
+  if (form) {
+    const routes: Record<string, { name: string; wa: string }> = JSON.parse(form.dataset.routes ?? "{}");
+
+    // Preselect from ?branch= (used by the branch pages' action bar).
+    const wanted = new URLSearchParams(location.search).get("branch");
+    const radio = wanted ? form.querySelector<HTMLInputElement>(`input[name="branch"][value="${CSS.escape(wanted)}"]`) : null;
+    if (radio && !radio.disabled) radio.checked = true;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const el = form.elements as unknown as Record<string, HTMLInputElement>;
+      const name = el.name.value.trim();
+      const mobile = el.mobile.value.trim();
+      const checks: [HTMLInputElement, boolean][] = [
+        [el.name, name.length > 1],
+        [el.mobile, /^[6-9]\d{9}$/.test(mobile)],
+      ];
+      let firstBad: HTMLInputElement | null = null;
+      for (const [input, ok] of checks) {
+        input.closest(".v4-field")?.classList.toggle("is-invalid", !ok);
+        input.setAttribute("aria-invalid", String(!ok));
+        if (!ok && !firstBad) firstBad = input;
+      }
+      if (firstBad) { firstBad.focus(); return; }
+
+      const branch = routes[(form.querySelector<HTMLInputElement>('input[name="branch"]:checked')?.value) ?? ""];
+      if (!branch) return;
+      const lines = [
+        `Hi V4 Fitness ${branch.name}, I'd like to enquire about membership.`,
+        `Name: ${name}`,
+        `Mobile: +91 ${mobile}`,
+        el.goal.value && `Goal: ${el.goal.value}`,
+        el.message.value.trim() && `Message: ${el.message.value.trim()}`,
+      ].filter(Boolean);
+      window.open(`https://wa.me/${branch.wa}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    });
+  }
+</script>

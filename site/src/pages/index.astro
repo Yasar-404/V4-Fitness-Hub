@@ -1,0 +1,261 @@
+---
+/**
+ * Home page. Every section is data-driven from src/content (branches, coaches,
+ * transformations, testimonials); sections hide themselves when their data is empty.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import BranchGrid from "@/components/BranchGrid.astro";
+import ServiceGrid from "@/components/ServiceGrid.astro";
+import RehabFeature from "@/components/RehabFeature.astro";
+import { BRAND } from "@/lib/brand";
+import CoachCard from "@/components/CoachCard.astro";
+import TransformationCard from "@/components/TransformationCard.astro";
+import TransformationFeature from "@/components/TransformationFeature.astro";
+import TransformationCta from "@/components/TransformationCta.astro";
+import Testimonials from "@/components/Testimonials.astro";
+import LaunchCta from "@/components/LaunchCta.astro";
+import { getCollection } from "astro:content";
+import Faq from "@/components/Faq.astro";
+import { Image } from "astro:assets";
+import heroImage from "@/assets/hero/home-hero.webp";
+import servicesBg from "@/assets/hero/services-bg.webp";
+import { buildFaq } from "@/lib/faq";
+import { getServices } from "@/lib/services";
+import { branchUrl, getBranches, getPublishedCoaches, getVerifiedTransformations, indexLabel, isOpen, statusLabel } from "@/lib/branches";
+
+const branches = await getBranches();
+const open = branches.filter(isOpen);
+const upcoming = branches.filter((b) => !isOpen(b));
+const team = await getPublishedCoaches();
+const coaches = team.slice(0, 4);
+const roleChips = [
+  team.some((c) => /head/i.test(c.data.role)) && "Head coaches",
+  team.some((c) => !/head|physio/i.test(c.data.role)) && "Certified coaches",
+  team.some((c) => /physio/i.test(c.data.role)) && "Physiotherapists",
+].filter(Boolean) as string[];
+const stories = await getVerifiedTransformations();
+const featured = stories.find((t) => t.data.featured) ?? stories[0];
+const more = stories.filter((t) => t !== featured).slice(0, 6);
+// Authentic reviews only in production; labelled samples preview in dev.
+const voices = (await getCollection("testimonials", (t) => t.data.published && (import.meta.env.DEV || !t.data.placeholder)))
+  .sort((a, b) => a.data.order - b.data.order);
+const faq = buildFaq(branches);
+const services = getServices(branches);
+const first = open[0];
+const word = (n: number) => ["No", "One", "Two", "Three", "Four", "Five", "Six"][n] ?? String(n);
+const names = (list: typeof branches) =>
+  list.map((b) => b.data.name).join(list.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1");
+---
+<BaseLayout title={`${BRAND.name} | Premium Gyms in ${BRAND.region}`}>
+  <!-- Hero -->
+  <section class="v4-hero v4-hero--home" aria-labelledby="hero-title">
+    <div class="v4-hero__media v4-hero__media--home">
+      <Image src={heroImage} alt="" widths={[640, 1024, 1440, 1777]} sizes="100vw"
+        loading="eager" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="v4-hero__content v4-container">
+      <div class="v4-hero__copy">
+        <h1 class="v4-hero__headline" id="hero-title" data-reveal="lines">
+          <span class="v4-line"><span>{BRAND.headline[0]}</span></span>
+          <span class="v4-line"><span><span class="v4-hero__outline">Your</span> <span class="v4-accent">standard.</span></span></span>
+        </h1>
+        <p class="v4-hero__lede" data-reveal>
+          Premium training, certified coaches and physiotherapy support.
+          {word(open.length)} clubs across {BRAND.region}{upcoming.length > 0 && <>, with {names(upcoming)} next</>}.
+        </p>
+        <div class="v4-hero__actions" data-reveal>
+          <Button href="/contact/" arrow>Book a visit</Button>
+          <a class="v4-hero__secondary" href="#branches">
+            <span>Explore our clubs</span><Icon name="arrow" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <nav class="v4-clubs" aria-label="Our clubs" data-reveal>
+        <ol>
+          {branches.map((b) => (
+            <li>
+              <a class:list={["v4-clubs__item", !isOpen(b) && "is-soon"]} href={branchUrl(b)}>
+                <span class="v4-clubs__index">{indexLabel(b)}</span>
+                <span class="v4-clubs__name">{b.data.name}</span>
+                <span class="v4-clubs__status">
+                  {isOpen(b) ? statusLabel(b) : <><span class="v4-dot v4-dot--soon"></span>{statusLabel(b)}</>}
+                </span>
+                <span class="v4-clubs__arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Branch discovery -->
+  <section class="v4-section--branches v4-section--alt" id="branches" aria-labelledby="branches-title">
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">01 — Branches</p>
+          <h2 class="v4-h2" id="branches-title" data-reveal>One standard.<br />Every <span class="v4-accent">branch.</span></h2>
+        </div>
+        <div class="v4-shead__aside" data-reveal>
+          <p>
+            {word(branches.length)} clubs across {BRAND.region}. Certified trainers and physiotherapy support at every open branch. Choose yours.
+          </p>
+          <a class="v4-shead__link" href="/branches/"><span>Compare all branches</span><Icon name="arrow" size={16} /></a>
+        </div>
+      </header>
+      <BranchGrid branches={branches} />
+    </div>
+  </section>
+
+  <!-- Training & wellness -->
+  <section class="v4-section--services" aria-labelledby="services-title">
+    <div class="v4-section__bg" aria-hidden="true">
+      <Image src={servicesBg} alt="" widths={[640, 1024, 1600]} sizes="100vw" loading="lazy" decoding="async" />
+    </div>
+    <div class="v4-container">
+      <header class="v4-shead">
+        <div class="v4-shead__main">
+          <p class="v4-shead__eyebrow">02 — Training &amp; wellness</p>
+          <h2 class="v4-h2" id="services-title" data-reveal>More than training.<br />Built around <span class="v4-accent">you.</span></h2>
+        </div>
+        <div class="v4-shead__aside" data-reveal>
+          <p>From strength and physique development to recovery and rehabilitation, every service has a purpose.</p>
+        </div>
+      </header>
+      <ServiceGrid services={services} />
+    </div>
+  </section>
+
+  <!-- Rehab & recovery -->
+  <RehabFeature label="03 — Madhavaram facility" />
+
+  <!-- Story teaser -->
+  {first && (
+    <section class="v4-section v4-section--alt" aria-labelledby="story-title">
+      <div class="v4-container v4-split">
+        <div>
+          <p class="v4-label" style="margin-bottom: var(--space-5)">04 — Our story</p>
+          <h2 class="v4-h2" id="story-title" data-reveal>From one floor to {branches.length} branches.</h2>
+        </div>
+        <div>
+          <p class="v4-lead" data-reveal>
+            {BRAND.name} started in {first.data.name} in {first.data.established}.
+            {open.slice(1).map((b) => <> {b.data.name} followed in {b.data.established}.</>)}
+            {upcoming.map((b) => <> {b.data.name} is next.</>)}
+          </p>
+          <div class="v4-hero__ctas"><Button variant="outline" href="/about/" arrow>Read the story</Button></div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Coaches -->
+  {coaches.length > 0 && (
+    <section class="v4-section v4-homecoach" aria-labelledby="coaches-title">
+      <div class="v4-container">
+        <header class="v4-shead">
+          <div class="v4-shead__main">
+            <p class="v4-shead__eyebrow">05 — Coaches</p>
+            <h2 class="v4-h2" id="coaches-title" data-reveal>The people behind<br />the <span class="v4-accent">standard.</span></h2>
+          </div>
+          <div class="v4-shead__aside" data-reveal>
+            <p>Certified trainers at every open V4 Fitness branch.</p>
+            {roleChips.length > 0 && <ul class="v4-homecoach__chips">{roleChips.map((r) => <li>{r}</li>)}</ul>}
+            <a class="v4-shead__link" href="/coaches/"><span>Meet the team</span><Icon name="arrow" size={16} /></a>
+          </div>
+        </header>
+        <div class="v4-coach-grid" data-stagger>
+          {coaches.map((c) => <CoachCard coach={c} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Member transformations: verified, consented stories only -->
+  {featured && (
+    <section class="v4-section--stories" id="stories" aria-labelledby="stories-title">
+      <div class="v4-container">
+        <header class="v4-shead">
+          <div class="v4-shead__main">
+            <p class="v4-shead__eyebrow">06 — Member transformations</p>
+            <h2 class="v4-h2" id="stories-title" data-reveal>Real people.<br />Real <span class="v4-accent">progress.</span></h2>
+          </div>
+          <div class="v4-shead__aside" data-reveal>
+            <p>Every transformation begins with a decision. See what consistency, expert coaching and commitment can achieve.</p>
+          </div>
+        </header>
+
+        <TransformationFeature story={featured} />
+
+        {more.length > 0 && (
+          <div class="v4-stories__more">
+            <div class="v4-stories__more-head">
+              <p class="v4-shead__eyebrow">More stories</p>
+              <a class="v4-shead__link" href="/transformations/"><span>View all</span><Icon name="arrow" size={16} /></a>
+            </div>
+            <div class="v4-tgrid v4-tgrid--stagger" data-stagger>
+              {more.map((t, i) => <TransformationCard story={t} index={i + 2} />)}
+            </div>
+          </div>
+        )}
+        <TransformationCta />
+      </div>
+    </section>
+  )}
+
+  <!-- Member voices: hidden until authentic reviews exist (samples show in dev only) -->
+  {voices.length > 0 && (
+    <section class="v4-section--voices v4-voicesec" aria-labelledby="voices-title">
+      <span class="v4-voicesec__mark" aria-hidden="true">&ldquo;</span>
+      <div class="v4-container">
+        <header class="v4-shead">
+          <div class="v4-shead__main">
+            <p class="v4-shead__eyebrow">07 — Member voices</p>
+            <h2 class="v4-h2" id="voices-title" data-reveal>Members on the<br />V4 <span class="v4-accent">difference.</span></h2>
+          </div>
+          <div class="v4-shead__aside" data-reveal>
+            <p>Real experiences. Real commitment. The difference is felt every day.</p>
+          </div>
+        </header>
+        <div data-reveal><Testimonials items={voices} /></div>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="v4-section--faq" aria-labelledby="faq-title">
+    <div class="v4-container v4-faqwrap">
+      <div class="v4-faqwrap__intro">
+        <p class="v4-shead__eyebrow">08 — Questions</p>
+        <h2 class="v4-faqwrap__title" id="faq-title" data-reveal>Everything you need to know <span class="v4-accent">before you begin.</span></h2>
+        <p class="v4-faqwrap__lede" data-reveal>
+          Membership, training, physiotherapy and joining: the essentials prospective members ask us most, answered by the {BRAND.name} team.
+        </p>
+        <a class="v4-faqwrap__cta" href="/contact/" data-reveal>
+          <span class="v4-faqwrap__cta-label">Still have questions?</span>
+          <span class="v4-faqwrap__cta-action">Talk to our team<Icon name="arrow" size={16} /></span>
+        </a>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <!-- CTA -->
+  {upcoming.map((b) => <LaunchCta branch={b} />)}
+</BaseLayout>
+
+<script is:inline>
+  // The old single-page site linked to sections by anchor (v4fitness.in/#branches etc.).
+  // Send those links to the new pages so shared links and bookmarks keep working.
+  (function () {
+    var map = { about: "/about/", services: "/about/", why: "/about/", transformations: "/transformations/",
+      equipment: "/branches/", rehab: "/branches/", membership: "/contact/", trainers: "/coaches/",
+      testimonials: "/transformations/", lab: "/tools/", branches: "/branches/", contact: "/contact/" };
+    var to = map[location.hash.slice(1)];
+    if (to) location.replace(to);
+  })();
+</script>

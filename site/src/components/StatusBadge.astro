@@ -1,0 +1,18 @@
+---
+import { statusLabel, type Branch } from "@/lib/branches";
+
+interface Props {
+  branch: Branch;
+  /** glass = over photography; brand = on solid surfaces. */
+  tone?: "glass" | "brand" | "plain";
+  short?: boolean;
+}
+const { branch, tone = "plain", short = false } = Astro.props;
+const soon = branch.data.status !== "open";
+const pre = branch.data.status === "pre-booking";
+const label = soon ? (short ? (pre ? "Pre-book" : "Soon") : statusLabel(branch)) : short ? "Open" : `Open · ${statusLabel(branch)}`;
+const toneClass = soon && tone === "glass" ? "v4-badge--soon" : tone === "plain" ? "" : `v4-badge--${tone}`;
+---
+<span class:list={["v4-badge", toneClass, pre && "v4-badge--prebook"]}>
+  <span class:list={["v4-dot", pre ? "v4-dot--prebook" : soon ? "v4-dot--soon" : "v4-dot--open"]}></span>{label}
+</span>

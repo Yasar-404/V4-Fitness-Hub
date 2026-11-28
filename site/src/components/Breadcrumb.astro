@@ -1,0 +1,17 @@
+---
+import { breadcrumbJsonLd } from "@/lib/branches";
+
+interface Props {
+  items: { name: string; href: string }[];
+}
+const { items } = Astro.props;
+const site = Astro.site!;
+---
+<nav class="v4-breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    {items.map((it, i) => (
+      <li>{i === items.length - 1 ? <span aria-current="page">{it.name}</span> : <a href={it.href}>{it.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd(site, items))} />

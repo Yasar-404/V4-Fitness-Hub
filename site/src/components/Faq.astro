@@ -1,0 +1,80 @@
+---
+/**
+ * Numbered FAQ accordion + matching FAQPage JSON-LD (same data, so they never drift).
+ * Built on <details>/<summary>: works without JS and with assistive tech. A small
+ * script adds smooth height animation and keeps one answer open at a time.
+ */
+import Icon from "./Icon.astro";
+import type { FaqItem } from "@/lib/faq";
+
+interface Props { items: FaqItem[] }
+const { items } = Astro.props;
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } })),
+};
+---
+<div class="v4-faq" data-faq data-stagger>
+  {items.map((it, i) => (
+    <details class="v4-faq__item" data-reveal>
+      <summary class="v4-faq__q">
+        <span class="v4-faq__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        <span class="v4-faq__text">{it.q}</span>
+        <span class="v4-faq__icon" aria-hidden="true"><i></i><i></i></span>
+      </summary>
+      <div class="v4-faq__panel">
+        <p>{it.a}</p>
+        {it.link && (
+          <a class="v4-faq__link" href={it.link.href} {...(it.link.external ? { target: "_blank", rel: "noopener" } : {})}>
+            <span>{it.link.label}</span><Icon name="arrow" size={16} />
+          </a>
+        )}
+      </div>
+    </details>
+  ))}
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-faq]").forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLDetailsElement>(".v4-faq__item")];
+    const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const running = new WeakMap<HTMLDetailsElement, Animation>();
+
+    const animate = (d: HTMLDetailsElement, open: boolean) => {
+      const panel = d.querySelector<HTMLElement>(".v4-faq__panel");
+      const prev = running.get(d);
+      running.delete(d);
+      prev?.cancel();
+      if (!panel || still()) { d.open = open; d.classList.toggle("is-open", open); return; }
+      d.classList.toggle("is-open", open);
+      if (open) d.open = true;
+      const h = panel.scrollHeight;
+      const a = panel.animate(
+        open ? [{ height: "0px", opacity: 0 }, { height: `${h}px`, opacity: 1 }]
+             : [{ height: `${h}px`, opacity: 1 }, { height: "0px", opacity: 0 }],
+        { duration: open ? 420 : 320, easing: "cubic-bezier(.22,1,.36,1)" },
+      );
+      running.set(d, a);
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true;
+        if (running.get(d) === a) { if (!open) d.open = false; running.delete(d); }
+        a.cancel();
+      };
+      a.onfinish = finish;
+      // never leave an answer half-open if the browser throttles the animation clock
+      setTimeout(finish, (open ? 420 : 320) + 80);
+    };
+
+    items.forEach((d) => {
+      d.querySelector("summary")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        const willOpen = !d.classList.contains("is-open");
+        if (willOpen) items.forEach((o) => { if (o !== d && o.classList.contains("is-open")) animate(o, false); });
+        animate(d, willOpen);
+      });
+    });
+  });
+</script>

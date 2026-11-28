@@ -1,0 +1,53 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon, { type IconName } from "./Icon.astro";
+
+type Props = {
+  variant?: "primary" | "secondary" | "outline";
+  size?: "md" | "sm";
+  block?: boolean;
+  /** Trailing arrow (animated on hover). */
+  arrow?: boolean;
+  /** Leading icon. */
+  icon?: IconName;
+  href?: string;
+  type?: "button" | "submit";
+  class?: string;
+} & Omit<HTMLAttributes<"a">, "type"> & Omit<HTMLAttributes<"button">, "type">;
+
+const {
+  variant = "primary",
+  size = "md",
+  block = false,
+  arrow = false,
+  icon,
+  href,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  "v4-btn",
+  `v4-btn--${variant}`,
+  size === "sm" && "v4-btn--sm",
+  block && "v4-btn--block",
+  className,
+].filter(Boolean).join(" ");
+const external = href?.startsWith("http");
+// Rendered once, used twice: the visible label and the aria-hidden copy that rolls in on hover.
+const label = await Astro.slots.render("default");
+---
+{href ? (
+  <a class={classes} href={href} {...(external ? { target: "_blank", rel: "noopener" } : {})} {...rest}>
+    {icon && <Icon name={icon} />}
+    <span class="v4-btn__label"><span class="v4-btn__roll"><span set:html={label} /><span aria-hidden="true" set:html={label} /></span></span>
+    {arrow && <span class="v4-btn__arrow"><Icon name="arrow" /></span>}
+  </a>
+) : (
+  <button class={classes} type={type} {...rest}>
+    {icon && <Icon name={icon} />}
+    <span class="v4-btn__label"><span class="v4-btn__roll"><span set:html={label} /><span aria-hidden="true" set:html={label} /></span></span>
+    {arrow && <span class="v4-btn__arrow"><Icon name="arrow" /></span>}
+  </button>
+)}

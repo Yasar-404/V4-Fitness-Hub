@@ -1,0 +1,92 @@
+---
+/**
+ * Site footer: closing CTA, brand + branch directory + links, oversized wordmark,
+ * legal bar. Branch details come from branches.json (same source as everywhere else).
+ */
+import { Image } from "astro:assets";
+import logo from "@/assets/brand/v4-logo.png";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import { BRAND, FOOTER_EXPLORE } from "@/lib/brand";
+import { branchUrl, getBranches, isOpen } from "@/lib/branches";
+import ctaImage from "@/assets/hero/footer-cta.webp";
+
+const branches = await getBranches();
+const year = new Date().getFullYear();
+---
+<footer class="v4-foot">
+  <div class="v4-container">
+    <!-- Closing CTA -->
+    <div class="v4-foot__cta">
+      <div class="v4-foot__cta-bg" aria-hidden="true">
+        <Image src={ctaImage} alt="" widths={[640, 1024, 1600, 2000]} sizes="(min-width: 1440px) 1328px, 100vw" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <p class="v4-shead__eyebrow">Ready when you are</p>
+        <p class="v4-foot__title">Train at the <span class="v4-accent">V4 standard.</span></p>
+      </div>
+      <div class="v4-foot__cta-actions">
+        <Button href="/contact/" arrow>Book a visit</Button>
+      </div>
+    </div>
+
+    <div class="v4-foot__grid">
+      <div class="v4-foot__brand">
+        <Image src={logo} alt={BRAND.name} width={104} height={111} densities={[1, 2]} loading="lazy" />
+        <p>Premium training across {BRAND.region}. {BRAND.promise}</p>
+        <ul class="v4-foot__social" aria-label="Instagram">
+          {BRAND.instagram.map((i) => (
+            <li><a href={i.url} target="_blank" rel="noopener"><Icon name="instagram" size={16} /><span>{i.handle}</span></a></li>
+          ))}
+        </ul>
+      </div>
+
+      <nav class="v4-foot__col v4-foot__col--branches" aria-labelledby="foot-branches">
+        <h2 class="v4-foot__head" id="foot-branches">Branches</h2>
+        <ul>
+          {branches.map((b) => (
+            <li class="v4-foot__branch">
+              <a class="v4-foot__bname" href={branchUrl(b)}>
+                <span class:list={["v4-foot__dot", !isOpen(b) && "is-soon"]} aria-hidden="true"></span>{b.data.name}
+              </a>
+              {b.data.status === "pre-booking" && <span class="v4-foot__pre">Pre-booking open</span>}
+              {b.data.contact ? (
+                <span class="v4-foot__bmeta">
+                  <a href={`tel:${b.data.contact.tel}`}>{b.data.contact.phone}</a>
+                  {b.data.contact.mapUrl && <a href={b.data.contact.mapUrl} target="_blank" rel="noopener">Directions</a>}
+                </span>
+              ) : (
+                <span class="v4-foot__bmeta"><span>Coming soon</span></span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav class="v4-foot__col v4-foot__col--explore" aria-labelledby="foot-explore">
+        <h2 class="v4-foot__head" id="foot-explore">Explore</h2>
+        <ul>{FOOTER_EXPLORE.map((l) => <li><a class="v4-foot__link" href={l.href}><span>{l.label}</span><Icon name="arrow" size={16} /></a></li>)}</ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="v4-foot__wordmark" aria-hidden="true">V4 FITNESS</div>
+
+  <div class="v4-container">
+    <div class="v4-foot__bottom">
+      <span>© {year} {BRAND.name}. All rights reserved.</span>
+      <span>Designed &amp; built by Yasar Designs</span>
+      <a class="v4-foot__top" href="#main" data-top><span>Back to top</span><span class="v4-foot__topbtn" aria-hidden="true"><Icon name="arrow" size={16} /></span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-top]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    }),
+  );
+</script>
