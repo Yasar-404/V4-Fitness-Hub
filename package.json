@@ -1,0 +1,8 @@
+{
+  "name": "v4-fitness-hub",
+  "private": true,
+  "description": "Repository root. The website lives in site/ (see site/README.md).",
+  "engines": {
+    "node": "22.x"
+  }
+}
