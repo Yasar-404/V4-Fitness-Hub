@@ -51,7 +51,7 @@
 .v4-foot__link:hover .v4-icon, .v4-foot__link:focus-visible .v4-icon { opacity: 1; transform: none; }
 /* phones: smaller logo, and branch names at body size (bold) so the footer reads as one calm column */
 @media (max-width: 767px) {
-  .v4-foot__brand img { width: 64px; margin: 0 0 var(--space-3); }
+  .v4-foot__brand img { width: 80px; margin: 0 0 var(--space-3); }
   .v4-foot__brand p { font-size: 13px; }
   .v4-foot__head { margin-bottom: var(--space-4); }
   .v4-foot__branch { gap: 4px; padding: 12px 0; }
