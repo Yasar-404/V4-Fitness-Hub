@@ -315,11 +315,4 @@ const crumbs = [
     </div>
   </section>
 
-  {(!soon || pre) && d.contact && (
-    <nav class="v4-actionbar" aria-label={`Contact ${d.name}`}>
-      <a href={`tel:${d.contact.tel}`}><Icon name="phone" size={16} />Call</a>
-      {primaryWa && <a href={primaryWa} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} />Chat</a>}
-      <a href={`/contact/?branch=${branch.id}`}>Enquire</a>
-    </nav>
-  )}
 </BaseLayout>

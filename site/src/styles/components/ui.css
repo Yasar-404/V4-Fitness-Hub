@@ -184,6 +184,9 @@
 .v4-segmented label:has(input:checked) { background: var(--color-primary); color: var(--color-on-primary); }
 .v4-segmented label:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; z-index: 1; }
 .v4-segmented small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; font-weight: 700; }
+/* phones: three branch names must fit their thirds */
+@media (max-width: 479px) { .v4-segmented label { padding-inline: 4px; font-size: 13px; letter-spacing: -.01em; } .v4-segmented small { font-size: 9px; letter-spacing: .1em; } }
+@media (max-width: 339px) { .v4-segmented label { font-size: 12px; } }
 
 /* ===== Dialog =========================================================== */
 .v4-dialog { width: min(560px, calc(100vw - 2 * var(--gutter))); max-height: 90svh; padding: 0; margin: auto;

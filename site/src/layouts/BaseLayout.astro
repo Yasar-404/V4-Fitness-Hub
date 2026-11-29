@@ -37,6 +37,15 @@ const analytics = import.meta.env.PROD && !noindex;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Switch on reveal animations before first paint, so content never shows, hides, then animates.
+      // If the motion script hasn't started within 4s, show everything without animation.
+      (function (d) {
+        if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        d.classList.add("v4-motion");
+        setTimeout(function () { if (!d.hasAttribute("data-motion-ready")) { d.classList.remove("v4-motion"); d.setAttribute("data-motion-off", ""); } }, 4000);
+      })(document.documentElement);
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -66,12 +75,21 @@ const analytics = import.meta.env.PROD && !noindex;
 
     {analytics && (
       <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${BRAND.analyticsId}`}></script>
         <script is:inline define:vars={{ id: BRAND.analyticsId }}>
+          // Analytics loads after the page has finished loading and the browser is idle,
+          // so it never competes with the page on slow phones. Page views are queued until then.
           window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          gtag("js", new Date());
-          gtag("config", id);
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", id);
+          var loadGtag = function () {
+            var s = document.createElement("script");
+            s.async = true;
+            s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+            document.head.appendChild(s);
+          };
+          var whenIdle = function () { "requestIdleCallback" in window ? requestIdleCallback(loadGtag, { timeout: 3000 }) : setTimeout(loadGtag, 1500); };
+          if (document.readyState === "complete") whenIdle(); else addEventListener("load", whenIdle, { once: true });
         </script>
       </>
     )}

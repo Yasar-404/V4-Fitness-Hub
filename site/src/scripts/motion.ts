@@ -14,7 +14,8 @@
 
   var doc = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var motionOK = !reduce.matches && "IntersectionObserver" in window;
+  // data-motion-off: the head fallback already showed everything; never hide it again.
+  var motionOK = !reduce.matches && "IntersectionObserver" in window && !doc.hasAttribute("data-motion-off");
   if (motionOK) doc.classList.add("v4-motion");
 
   /* ---------- Reveals ---------------------------------------------------- */
@@ -202,7 +203,10 @@
     });
   }
 
-  function init() { initReveals(); initCounters(); initNav(); initDropdowns(); initMenu(); initDialogs(); }
+  function init() {
+    doc.setAttribute("data-motion-ready", "");
+    initReveals(); initCounters(); initNav(); initDropdowns(); initMenu(); initDialogs();
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

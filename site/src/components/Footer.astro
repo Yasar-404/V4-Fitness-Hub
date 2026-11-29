@@ -34,11 +34,6 @@ const year = new Date().getFullYear();
       <div class="v4-foot__brand">
         <Image src={logo} alt={BRAND.name} width={104} height={111} densities={[1, 2]} loading="lazy" />
         <p>Premium training across {BRAND.region}. {BRAND.promise}</p>
-        <ul class="v4-foot__social" aria-label="Instagram">
-          {BRAND.instagram.map((i) => (
-            <li><a href={i.url} target="_blank" rel="noopener"><Icon name="instagram" size={16} /><span>{i.handle}</span></a></li>
-          ))}
-        </ul>
       </div>
 
       <nav class="v4-foot__col v4-foot__col--branches" aria-labelledby="foot-branches">
@@ -76,17 +71,6 @@ const year = new Date().getFullYear();
     <div class="v4-foot__bottom">
       <span>© {year} {BRAND.name}. All rights reserved.</span>
       <span>Designed &amp; built by Yasar Designs</span>
-      <a class="v4-foot__top" href="#main" data-top><span>Back to top</span><span class="v4-foot__topbtn" aria-hidden="true"><Icon name="arrow" size={16} /></span></a>
     </div>
   </div>
 </footer>
-
-<script>
-  document.querySelectorAll<HTMLAnchorElement>("[data-top]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-    }),
-  );
-</script>

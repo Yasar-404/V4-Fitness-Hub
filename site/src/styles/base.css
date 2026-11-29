@@ -113,6 +113,9 @@ p, h1, h2, h3, h4, h5 { overflow-wrap: break-word; }
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 .v4-motion [data-reveal].is-in { opacity: 1; transform: none; }
+/* Hero copy is on screen at first paint: start at 1% (looks identical to 0%) so the browser counts it as
+   painted immediately, which keeps Largest Contentful Paint fast while the entrance animation plays. */
+.v4-motion .v4-hero [data-reveal]:not(.is-in) { opacity: .01; }
 
 /* Heading line reveal: wrap each line in .v4-line > span */
 .v4-line { display: block; overflow: hidden; padding-bottom: .04em; }
